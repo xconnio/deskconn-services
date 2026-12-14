@@ -1,5 +1,5 @@
 import pytest
-from xconn._client.async_ import register_async
+from xconn._framework.async_ import register_async
 from xconn.exception import ApplicationError
 from xconn.types import Invocation
 

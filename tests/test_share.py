@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from xconn._client.async_ import register_async
+from xconn._framework.async_ import register_async
 from xconn.exception import ApplicationError
 from xconn.requests import RegisterRequest
 from xconn.types import Invocation

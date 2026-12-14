@@ -20,8 +20,7 @@ def run():
     import os
 
     from dotenv import load_dotenv
-    from xconn import connect
-    from xconn._client.types import ClientConfig
+    from xconn.framework import ClientConfig, connect
 
     load_dotenv()
     connect(

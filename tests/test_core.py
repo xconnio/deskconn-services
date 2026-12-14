@@ -2,7 +2,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from xconn._client.async_ import register_async
+from xconn._framework.async_ import register_async
 from xconn.exception import ApplicationError
 from xconn.requests import RegisterRequest
 from xconn.types import Invocation
@@ -35,14 +35,14 @@ async def test_all_account_procedures_register_with_core():
 
 
 def test_service_launcher_uses_cryptosign(monkeypatch):
-    import xconn
+    import xconn.framework
     from main import run
 
     monkeypatch.setenv("ROUTER_URL", "ws://127.0.0.1:1/ws")
     monkeypatch.setenv("DESKCONN_ACCOUNT_AUTHID", "test-account-service")
     monkeypatch.setenv("DESKCONN_ACCOUNT_PRIVATE_KEY", "01" * 32)
     captured = []
-    monkeypatch.setattr(xconn, "connect", lambda app, config: captured.append((app, config)))
+    monkeypatch.setattr(xconn.framework, "connect", lambda app, config: captured.append((app, config)))
     run()
 
     target, config = captured[0]
