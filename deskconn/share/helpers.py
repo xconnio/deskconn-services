@@ -29,6 +29,17 @@ SIGN_IN_TTL = timedelta(minutes=2)
 SHARE_SITE_KEY_NAME = "Deskconn Share"
 # The share site's key signs in with this role: it may only look up shares (the router's config).
 ROLE_SHARE_SITE = "user:share"
+# What the files site's key is called among the account's keys.
+FILES_SITE_KEY_NAME = "Deskconn Files"
+# The files site's key signs in with this role: it may only work with the files on the account's
+# machines (the router's config, and the machines' own check).
+ROLE_FILES_SITE = "user:files"
+# The sites that sign in through the web app, by the `app` a sign-in names: their key's name among
+# the account's keys, and its role.
+SIGN_IN_APPS: dict[str, tuple[str, str]] = {
+    "share": (SHARE_SITE_KEY_NAME, ROLE_SHARE_SITE),
+    "files": (FILES_SITE_KEY_NAME, ROLE_FILES_SITE),
+}
 # How long a named recipient has to join the machine's realm with its ticket.
 RECIPIENT_TICKET_TTL = timedelta(minutes=10)
 DEFAULT_TTL = timedelta(days=7)

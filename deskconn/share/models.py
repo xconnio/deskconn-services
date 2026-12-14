@@ -86,3 +86,5 @@ class SignIn(Base):
     challenge = mapped_column(Text, nullable=False)
     expires_at = mapped_column(UtcDateTime, nullable=False, index=True)
     email = mapped_column(Text, nullable=False, index=True)
+    # The site signing in (helpers.SIGN_IN_APPS): what its key may do.
+    app = mapped_column(Text, nullable=False, default="share", server_default="share")
