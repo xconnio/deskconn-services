@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     AfterValidator,
@@ -144,6 +144,8 @@ class ShareAuthorized(BaseModel):
 
 class SignInAuthorize(BaseModel):
     challenge: Challenge
+    # The site signing in: helpers.SIGN_IN_APPS.
+    app: Literal["share", "files"] = "share"
 
 
 class SignInCode(BaseModel):

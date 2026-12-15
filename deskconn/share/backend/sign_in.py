@@ -12,8 +12,10 @@ async def purge_sign_ins(db: AsyncSession, before: datetime) -> None:
     await db.execute(stmt)
 
 
-async def create_sign_in(db: AsyncSession, code_hash: str, challenge: str, email: str, expires_at: datetime) -> None:
-    db_sign_in = models.SignIn(code_hash=code_hash, challenge=challenge, email=email, expires_at=expires_at)
+async def create_sign_in(
+    db: AsyncSession, code_hash: str, challenge: str, email: str, expires_at: datetime, app: str
+) -> None:
+    db_sign_in = models.SignIn(code_hash=code_hash, challenge=challenge, email=email, expires_at=expires_at, app=app)
     db.add(db_sign_in)
     await db.commit()
 

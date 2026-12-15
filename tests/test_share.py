@@ -602,8 +602,8 @@ def sign_ins(monkeypatch):
     """The sign-ins table, in memory; the router answers the key's grant."""
     table = {}
 
-    async def create_sign_in(_, code_hash, challenge, email, expires_at):
-        table[code_hash] = SimpleNamespace(challenge=challenge, email=email, expires_at=expires_at)
+    async def create_sign_in(_, code_hash, challenge, email, expires_at, app):
+        table[code_hash] = SimpleNamespace(challenge=challenge, email=email, expires_at=expires_at, app=app)
 
     async def take_sign_in(_, code_hash):
         return table.pop(code_hash, None)
@@ -618,8 +618,9 @@ def sign_ins(monkeypatch):
     return table
 
 
-def signin_authorize(call, challenge=None, details=AS_USER):
-    return call("com.deskconn.share.signin.authorize", [challenge or helpers.pkce_challenge(VERIFIER)], details)
+def signin_authorize(call, challenge=None, details=AS_USER, app=None):
+    kwargs = {"app": app} if app else None
+    return call("com.deskconn.share.signin.authorize", [challenge or helpers.pkce_challenge(VERIFIER)], details, kwargs)
 
 
 def signin_redeem(call, code, verifier=VERIFIER, details=AS_SHARE_SITE):
@@ -637,6 +638,17 @@ async def test_sign_in_registers_the_key_with_the_verifier_once(call, sign_ins):
     # A key of the share site's role, which may only look up shares.
     assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, helpers.SHARE_SITE_KEY_NAME, helpers.ROLE_SHARE_SITE)]
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
+
+
+@pytest.mark.asyncio
+async def test_files_site_sign_in_gets_a_key_for_files_only(call, sign_ins):
+    code = (await signin_authorize(call, app="files")).args[0]["code"]
+    await signin_redeem(call, code)
+    # A role of its own, which may only work with files.
+    assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, helpers.FILES_SITE_KEY_NAME, helpers.ROLE_FILES_SITE)]
+
+    with pytest.raises(ApplicationError):
+        await signin_authorize(call, app="elsewhere")
 
 
 @pytest.mark.asyncio

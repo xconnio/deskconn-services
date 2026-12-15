@@ -109,7 +109,7 @@ async def test_a_deleted_account_or_machine_takes_its_rows(db):
     await new_share(db, "A" * 22, alice, laptop, ["carol@example.com"])
     await new_share(db, "B" * 22, bob, desk)
     await new_share(db, "C" * 22, bob, laptop)
-    await sign_in_backend.create_sign_in(db, "hash", "challenge", alice.email, NOW + timedelta(minutes=5))
+    await sign_in_backend.create_sign_in(db, "hash", "challenge", alice.email, NOW + timedelta(minutes=5), "files")
 
     await share_backend.delete_owned_shares(db, alice.id)
     await sign_in_backend.forget_account(db, alice.email)
