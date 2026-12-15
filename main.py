@@ -31,6 +31,7 @@ def run():
             authid=os.environ["DESKCONN_ACCOUNT_AUTHID"],
             authmethod="cryptosign",
             private_key=os.environ["DESKCONN_ACCOUNT_PRIVATE_KEY"],
+            serializer="msgpack",
         ),
     )
 
