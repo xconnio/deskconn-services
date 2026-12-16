@@ -640,12 +640,18 @@ async def test_sign_in_registers_the_key_with_the_verifier_once(call, sign_ins):
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
 
 
+@pytest.mark.parametrize(
+    "app, name, role",
+    [
+        ("files", helpers.FILES_SITE_KEY_NAME, helpers.ROLE_FILES_SITE),
+        ("shell", helpers.SHELL_SITE_KEY_NAME, helpers.ROLE_SHELL_SITE),
+    ],
+)
 @pytest.mark.asyncio
-async def test_files_site_sign_in_gets_a_key_for_files_only(call, sign_ins):
-    code = (await signin_authorize(call, app="files")).args[0]["code"]
+async def test_a_site_signing_in_gets_a_key_with_its_own_role(call, sign_ins, app, name, role):
+    code = (await signin_authorize(call, app=app)).args[0]["code"]
     await signin_redeem(call, code)
-    # A role of its own, which may only work with files.
-    assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, helpers.FILES_SITE_KEY_NAME, helpers.ROLE_FILES_SITE)]
+    assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, name, role)]
 
     with pytest.raises(ApplicationError):
         await signin_authorize(call, app="elsewhere")
