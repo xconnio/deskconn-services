@@ -291,10 +291,11 @@ async def recipient_keys(email: str, now) -> list[str]:
     return sorted(key.public_key for key in keys if not key.expired(now))
 
 
-# The share site (share.deskconn.com), or the files site (files.deskconn.com), signing in through
-# the web app, as OAuth's authorization code with PKCE (SPEC.md): the web app, signed in, gets a code
-# for the site's challenge and sends it back to the site, which redeems it with its verifier and the
-# key to register. So a key reaches an account only from the browser tab that started the sign-in.
+# The share site (share.deskconn.com), the files site (files.deskconn.com) or the shell site
+# (shell.deskconn.com), signing in through the web app, as OAuth's authorization code with PKCE
+# (SPEC.md): the web app, signed in, gets a code for the site's challenge and sends it back to the
+# site, which redeems it with its verifier and the key to register. So a key reaches an account only
+# from the browser tab that started the sign-in.
 @component.register(
     "com.deskconn.share.signin.authorize",
     response_model=schemas.SignInCode,
@@ -330,7 +331,7 @@ async def signin_redeem(rs: schemas.SignInRedeem, db: Annotated[AsyncSession, De
         raise ApplicationError(uris.ERROR_SIGN_IN_INVALID, "This sign-in has expired or was already used")
 
     # Each site's key has a role of its own, so it can only do what the site needs (the router's
-    # config), not act for the account: look up shares, or work with the files on its machines.
+    # config), not act for the account: look up shares, or work with the files or shells on its machines.
     name, role = helpers.SIGN_IN_APPS[db_sign_in.app]
     key = await router.grant(component.session, db_user.email, rs.public_key, name, role)
     expires_at = key.expires_at.isoformat() if key.expires_at else None

@@ -145,7 +145,7 @@ class ShareAuthorized(BaseModel):
 class SignInAuthorize(BaseModel):
     challenge: Challenge
     # The site signing in: helpers.SIGN_IN_APPS.
-    app: Literal["share", "files"] = "share"
+    app: Literal["share", "files", "shell"] = "share"
 
 
 class SignInCode(BaseModel):
