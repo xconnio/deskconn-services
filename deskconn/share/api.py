@@ -140,7 +140,9 @@ async def create(rs: schemas.ShareCreate, details: CallDetails, db: Annotated[As
 
 
 @component.register(
-    "com.deskconn.share.list", response_model=schemas.ShareGet, allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER]
+    "com.deskconn.share.list",
+    response_model=schemas.ShareGet,
+    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE],
 )
 async def list_shares(details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]):
     db_user = await caller(details)
@@ -157,7 +159,7 @@ async def received(details: CallDetails, db: Annotated[AsyncSession, Depends(get
     return await resolve(db, await share_backend.list_received_shares(db, db_user.email))
 
 
-@component.register("com.deskconn.share.revoke", allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER])
+@component.register("com.deskconn.share.revoke", allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
 async def revoke(share_id: str, details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]):
     db_user = await caller(details)
     db_share = await share_backend.get_share(db, share_id)

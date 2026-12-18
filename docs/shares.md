@@ -78,7 +78,7 @@ Pinned in `tests/test_share_keys.py`; the Go daemon and the WASM engine must mat
 | Who | `com.deskconn` | The machine's realm | Daemon's `recipient` |
 |---|---|---|---|
 | Public link holder | anonymous (`xconnio:deskconn:app:cli`), may call `share.info` with the link's ticket; works for a revoked share, so the page can say so | ticket login, `authid = share_id` → `share:guest`, not for a revoked share | `share_id` |
-| Named user | their login → `user:cryptosign`; the share site's key → `user:share`, may call `share.received`, `share.info`, and rotate or delete itself only | `share.info`'s `guest_authid` (`<share_id>.<first 32 hex of sha256(email)>`) with its `guest_ticket` (valid 10 minutes) → `share:guest` | their email |
+| Named user | their login → `user:cryptosign`; the share site's key → `user:share`, may call `share.received`, `share.info`, `share.list`, `share.revoke`, and rotate or delete itself only | `share.info`'s `guest_authid` (`<share_id>.<first 32 hex of sha256(email)>`) with its `guest_ticket` (valid 10 minutes) → `share:guest` | their email |
 
 Downloads are direct: the share site joins the machine's realm through the router only to set up a
 WebRTC connection to the machine (`com.deskconn.webrtc.offer` and its candidate topics), logs in to
@@ -102,8 +102,9 @@ as OAuth's authorization code with PKCE:
    public_key)` (anonymous, as `deskconn-cli`). The service checks the verifier and grants the key
    with the role `user:share` (`io.xconn.iam.principal.grant`; a role key in the router's
    `iam.key_roles`). It isn't a full login: the router never admits a role key to a machine's realm,
-   and on `com.deskconn` it may only look up shares, so a script on the share site, which shows
-   content anyone sent, can't act for the account or on its machines. To open a share it joins the
+   and on `com.deskconn` it may only look up shares, and list and revoke the account's own. So a
+   script on the share site, which shows content anyone sent, could at worst see and stop the
+   account's shares: it can't make one, or act on its machines. To open a share it joins the
    machine's realm with `share.info`'s guest ticket.
 
 The key never travels in a link, and a code is used once (a wrong verifier uses it up too) within
@@ -128,9 +129,9 @@ Errors are WAMP errors; `io.xconn.error.*` URIs are in `deskconn/share/uris.py`.
 | Procedure | Caller | Arguments | Result |
 |---|---|---|---|
 | `com.deskconn.share.create` | `user:cryptosign`, the machine's owner or an admin | `id, desktop_authid, content_type, name`; kwargs `size, recipients, auth_token_hash, not_before, not_after, max_downloads` | the share (owner's view) |
-| `com.deskconn.share.list` | `user:cryptosign` | | the caller's shares, newest first, one per argument |
+| `com.deskconn.share.list` | `user:cryptosign`, `user:share` | | the caller's shares, newest first, one per argument |
 | `com.deskconn.share.received` | `user:cryptosign`, `user:share` | | shares naming the caller, not revoked, one per argument |
-| `com.deskconn.share.revoke` | `user:cryptosign`, the share's owner | `share_id` | the machine refuses its downloads at `share.authorize` and drops it at its next `share.sync` |
+| `com.deskconn.share.revoke` | the share's owner (`user:cryptosign` or `user:share`) | `share_id` | the machine refuses its downloads at `share.authorize` and drops it at its next `share.sync` |
 | `com.deskconn.share.info` | anonymous with kwarg `ticket` (a public share), owner, named recipient (`user:cryptosign` or `user:share`) | `share_id` | recipient's view, below |
 | `com.deskconn.share.verify` | the router (`iam.resources.ticket`) | `authid, ticket, realm` | `{authid, authrole: "share:guest"}`; on the machine's realm only while the share isn't revoked and its owner may still share |
 | `com.deskconn.share.authorize` | the share's machine (forwarded by the router) | `share_id, recipient`, kwarg `client_key` | `{recipient_keys, download, limited}`; counts one download (for a named share, only if `client_key`, the key the downloader signed with, is one of `recipient`'s: over a direct connection the authid is only claimed) (`download`: its number, never handed out again; `limited`: the share has a download limit), or raises why it can't start |

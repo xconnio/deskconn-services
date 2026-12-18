@@ -27,7 +27,8 @@ SHARE_URL = os.getenv("DESKCONN_SHARE_URL", "https://share.deskconn.com").rstrip
 SIGN_IN_TTL = timedelta(minutes=2)
 # What the share site's key is called among the account's keys.
 SHARE_SITE_KEY_NAME = "Deskconn Share"
-# The share site's key signs in with this role: it may only look up shares (the router's config).
+# The share site's key signs in with this role: it may only look up shares, and list
+# and revoke the account's own (the router's config).
 ROLE_SHARE_SITE = "user:share"
 # What the files site's key is called among the account's keys.
 FILES_SITE_KEY_NAME = "Deskconn Files"
