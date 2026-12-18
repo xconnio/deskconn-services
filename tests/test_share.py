@@ -507,9 +507,10 @@ async def test_info_visibility(monkeypatch, call, user):
     assert (await call(info, [SHARE_ID], as_(OWNER.email))).args[0]["guest_ticket"] is None
 
 
+@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
 @pytest.mark.asyncio
-async def test_list_shows_status_and_named_links(monkeypatch, call, user):
-    details = {"caller_authid": user.email, "caller_authrole": helpers.ROLE_CRYPTOSIGN_USER}
+async def test_list_shows_status_and_named_links(monkeypatch, call, user, role):
+    details = {"caller_authid": user.email, "caller_authrole": role}
     public = make_share(id="public")
     named = make_share(id="named", recipients=["a@example.com"])
     lost = make_share(id="lost", owner_can_share=False)  # on a machine the user may no longer share
@@ -540,9 +541,10 @@ async def test_received_looks_up_the_callers_email(monkeypatch, call, user):
     assert result.args[0]["sender_email"] == "owner@example.com"
 
 
+@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
 @pytest.mark.asyncio
-async def test_revoke(monkeypatch, call, db, user):
-    details = {"caller_authid": user.email, "caller_authrole": helpers.ROLE_CRYPTOSIGN_USER}
+async def test_revoke(monkeypatch, call, db, user, role):
+    details = {"caller_authid": user.email, "caller_authrole": role}
 
     # Someone else's share, or none: not found, and not locked.
     others = use_share(monkeypatch, make_share(owner=ROUTER.account("other@example.com")))
