@@ -12,7 +12,7 @@ dependencies = [
     "asyncpg",
     "python-dotenv",
     "pydantic",
-    "xconn[framework]==0.9.3",
+    "xconn[framework]==0.10.0",
     "pydantic[email]",
     "resend",
     "python-dateutil",
