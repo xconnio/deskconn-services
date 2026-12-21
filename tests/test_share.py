@@ -647,6 +647,7 @@ async def test_sign_in_registers_the_key_with_the_verifier_once(call, sign_ins):
     [
         ("files", helpers.FILES_SITE_KEY_NAME, helpers.ROLE_FILES_SITE),
         ("shell", helpers.SHELL_SITE_KEY_NAME, helpers.ROLE_SHELL_SITE),
+        ("review", helpers.REVIEW_SITE_KEY_NAME, helpers.ROLE_REVIEW_SITE),
     ],
 )
 @pytest.mark.asyncio

@@ -122,6 +122,12 @@ The shell site (shell.deskconn.com, the Terminal app on a page of its own) does 
 `/shell/authorize` with `app="shell"`. Its key is granted as "Deskconn Shell", with the role
 `user:shell`: the same on `com.deskconn`, and on the account's machines it may only open shells.
 
+The review site (review.deskconn.com, the Text Editor on a page of its own) does too, through
+`/review/authorize` with `app="review"`. Its key is granted as "Deskconn Review", with the role
+`user:review`: the same on `com.deskconn`, and on the account's machines it may only browse, open and
+save files, and read their git status and last committed version; not delete, move, copy or search
+them.
+
 ## RPCs (realm `com.deskconn`)
 
 Errors are WAMP errors; `io.xconn.error.*` URIs are in `deskconn/share/uris.py`.
@@ -136,8 +142,8 @@ Errors are WAMP errors; `io.xconn.error.*` URIs are in `deskconn/share/uris.py`.
 | `com.deskconn.share.verify` | the router (`iam.resources.ticket`) | `authid, ticket, realm` | `{authid, authrole: "share:guest"}`; on the machine's realm only while the share isn't revoked and its owner may still share |
 | `com.deskconn.share.authorize` | the share's machine (forwarded by the router) | `share_id, recipient`, kwarg `client_key` | `{recipient_keys, download, limited}`; counts one download (for a named share, only if `client_key`, the key the downloader signed with, is one of `recipient`'s: over a direct connection the authid is only claimed) (`download`: its number, never handed out again; `limited`: the share has a download limit), or raises why it can't start |
 | `com.deskconn.share.release` | the share's machine (forwarded) | `share_id`; kwarg `download` | gives back the download, only while `download` is the latest number; a release moves the number on, so a retried release gives back nothing, never a later download |
-| `com.deskconn.share.signin.authorize` | `user:cryptosign`, verified | `challenge`; kwarg `app`: `share` (default), `files` or `shell` | `{code}`, for that site to redeem within two minutes |
-| `com.deskconn.share.signin.redeem` | `xconnio:deskconn:app:cli` (anonymous) | `code, verifier, public_key` | `{authid, expires_at}`: the key is now the user's share site key (`user:share`), files site key (`user:files`) or shell site key (`user:shell`); raises `share_sign_in_invalid` |
+| `com.deskconn.share.signin.authorize` | `user:cryptosign`, verified | `challenge`; kwarg `app`: `share` (default), `files`, `shell` or `review` | `{code}`, for that site to redeem within two minutes |
+| `com.deskconn.share.signin.redeem` | `xconnio:deskconn:app:cli` (anonymous) | `code, verifier, public_key` | `{authid, expires_at}`: the key is now the user's share site key (`user:share`), files site key (`user:files`), shell site key (`user:shell`) or review site key (`user:review`); raises `share_sign_in_invalid` |
 | `com.deskconn.share.sync` | a machine (forwarded) | | ids of its shares that are neither revoked nor expired (used-up ones stay: a download may be released) |
 
 `share.create`:
