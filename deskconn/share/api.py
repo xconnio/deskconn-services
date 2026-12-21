@@ -293,11 +293,11 @@ async def recipient_keys(email: str, now) -> list[str]:
     return sorted(key.public_key for key in keys if not key.expired(now))
 
 
-# The share site (share.deskconn.com), the files site (files.deskconn.com) or the shell site
-# (shell.deskconn.com), signing in through the web app, as OAuth's authorization code with PKCE
-# (SPEC.md): the web app, signed in, gets a code for the site's challenge and sends it back to the
-# site, which redeems it with its verifier and the key to register. So a key reaches an account only
-# from the browser tab that started the sign-in.
+# The share site (share.deskconn.com), the files site (files.deskconn.com), the shell site
+# (shell.deskconn.com) or the review site (review.deskconn.com), signing in through the web app, as
+# OAuth's authorization code with PKCE (SPEC.md): the web app, signed in, gets a code for the site's
+# challenge and sends it back to the site, which redeems it with its verifier and the key to
+# register. So a key reaches an account only from the browser tab that started the sign-in.
 @component.register(
     "com.deskconn.share.signin.authorize",
     response_model=schemas.SignInCode,

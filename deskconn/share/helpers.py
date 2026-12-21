@@ -40,12 +40,18 @@ SHELL_SITE_KEY_NAME = "Deskconn Shell"
 # The shell site's key signs in with this role: it may only open shells on the account's machines
 # (the router's config, and the machines' own check).
 ROLE_SHELL_SITE = "user:shell"
+# What the review site's key is called among the account's keys.
+REVIEW_SITE_KEY_NAME = "Deskconn Review"
+# The review site's key signs in with this role: it may only open and save files on the account's
+# machines, and read their git changes (the router's config, and the machines' own check).
+ROLE_REVIEW_SITE = "user:review"
 # The sites that sign in through the web app, by the `app` a sign-in names: their key's name among
 # the account's keys, and its role.
 SIGN_IN_APPS: dict[str, tuple[str, str]] = {
     "share": (SHARE_SITE_KEY_NAME, ROLE_SHARE_SITE),
     "files": (FILES_SITE_KEY_NAME, ROLE_FILES_SITE),
     "shell": (SHELL_SITE_KEY_NAME, ROLE_SHELL_SITE),
+    "review": (REVIEW_SITE_KEY_NAME, ROLE_REVIEW_SITE),
 }
 # How long a named recipient has to join the machine's realm with its ticket.
 RECIPIENT_TICKET_TTL = timedelta(minutes=10)
