@@ -22,7 +22,7 @@ SETTINGS = {
 def test_importing_needs_no_settings():
     env = {name: value for name, value in os.environ.items() if name not in {*SETTINGS, "X_DEBUG"}}
     # Nor does it read .env.
-    code = f"import os, main, deskconn.email_templates; assert not {set(SETTINGS)} & os.environ.keys()"
+    code = f"import os, main, deskconn.email.templates; assert not {set(SETTINGS)} & os.environ.keys()"
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, check=True)
 
 
