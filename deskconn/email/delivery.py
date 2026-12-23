@@ -3,7 +3,7 @@ import resend
 from deskconn import config
 
 EMAIL_FROM = "Deskconn <noreply@deskconn.com>"
-# Aliases of the Resend templates defined in deskconn/email_templates.py
+# Aliases of the Resend templates defined in deskconn/email/templates.py
 EMAIL_TEMPLATE_VERIFICATION_CODE = "deskconn-verification-code"
 EMAIL_TEMPLATE_DESKTOP_INVITE = "deskconn-desktop-invite"
 

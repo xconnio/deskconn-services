@@ -2,9 +2,9 @@ from xconn import App
 from xconn.app import ExecutionMode
 
 from deskconn import config
-from deskconn.api.email import component as email_component
 from deskconn.cli_login.api import component as cli_login_component
 from deskconn.database.session import session_maker
+from deskconn.email.api import component as email_component
 from deskconn.share.api import component as share_component
 
 

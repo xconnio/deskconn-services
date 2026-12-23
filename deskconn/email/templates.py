@@ -1,10 +1,10 @@
 # ruff: noqa: E501
-"""Resend email templates. Sync them to Resend with: python -m deskconn.email_templates"""
+"""Resend email templates. Sync them to Resend with: python -m deskconn.email.templates"""
 
 import resend
 
 from deskconn import config
-from deskconn.helpers import (
+from deskconn.email.delivery import (
     EMAIL_FROM,
     EMAIL_TEMPLATE_DESKTOP_INVITE,
     EMAIL_TEMPLATE_VERIFICATION_CODE,

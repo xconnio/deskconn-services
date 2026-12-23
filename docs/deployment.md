@@ -81,12 +81,12 @@ Review generated migrations, and check they run on both databases.
 appear in service logs; no Resend API key is needed in that mode.
 
 For actual delivery, disable debug mode and configure Resend. Email template
-aliases and the sender are defined in `deskconn/helpers.py`; templates are in
-`deskconn/email_templates.py`. After configuring the deployment's Resend account,
+aliases and the sender are defined in `deskconn/email/delivery.py`; templates are in
+`deskconn/email/templates.py`. After configuring the deployment's Resend account,
 sync its templates with:
 
 ```sh
-.venv/bin/python -m deskconn.email_templates
+.venv/bin/python -m deskconn.email.templates
 ```
 
 ## Docker
