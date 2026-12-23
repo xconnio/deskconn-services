@@ -1,3 +1,5 @@
+"""The engine and its sessions: one per call, rolled back when the call ends unless something commits."""
+
 import functools
 
 from sqlalchemy import event

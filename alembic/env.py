@@ -6,10 +6,10 @@ from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 
 from deskconn import config as settings
-from deskconn import models
+from deskconn import models  # noqa: F401 (its tables)
 from deskconn.share import models as share_models  # noqa: F401 (its tables)
-from deskconn.models import DESKCONN_SCHEMA
-from deskconn.database.database import is_sqlite, make_engine, schema_map
+from deskconn.database.base import DESKCONN_SCHEMA, Base
+from deskconn.database.session import is_sqlite, make_engine, schema_map
 
 config = context.config
 
@@ -28,7 +28,7 @@ VERSION_SCHEMA = None if SQLITE else DESKCONN_SCHEMA
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = models.Base.metadata
+target_metadata = Base.metadata
 
 
 def include_object(object, name, type_, reflected, compare_to) -> bool:
