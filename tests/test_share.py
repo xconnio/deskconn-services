@@ -655,20 +655,22 @@ async def test_a_site_signing_in_gets_a_key_with_its_own_role(call, sign_ins, ap
     code = (await signin_authorize(call, app=app)).args[0]["code"]
     await signin_redeem(call, code)
     assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, name, role)]
+    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
 
     with pytest.raises(ApplicationError):
         await signin_authorize(call, app="elsewhere")
 
 
+@pytest.mark.parametrize("app", ["share", "files", "shell", "review"])
 @pytest.mark.asyncio
-async def test_sign_in_refuses_a_wrong_verifier_and_an_expired_code(call, sign_ins):
-    code = (await signin_authorize(call)).args[0]["code"]
+async def test_sign_in_refuses_a_wrong_verifier_and_an_expired_code(call, sign_ins, app):
+    code = (await signin_authorize(call, app=app)).args[0]["code"]
     # A wrong verifier uses the code up.
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code, verifier="w" * 43))
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, "made-up"))
 
-    code = (await signin_authorize(call)).args[0]["code"]
+    code = (await signin_authorize(call, app=app)).args[0]["code"]
     sign_ins[helpers.hash_ticket(code)].expires_at = helpers.utcnow()
     await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
     assert ROUTER.grants == []
