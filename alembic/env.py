@@ -5,12 +5,16 @@ from alembic import context
 from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 
+from deskconn import config as settings
 from deskconn import models
 from deskconn.share import models as share_models  # noqa: F401 (its tables)
 from deskconn.models import DESKCONN_SCHEMA
-from deskconn.database.database import DATABASE_URL, is_sqlite, make_engine, schema_map
+from deskconn.database.database import is_sqlite, make_engine, schema_map
 
 config = context.config
+
+settings.load()
+DATABASE_URL = settings.database_url()
 
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 SQLITE = is_sqlite(DATABASE_URL)

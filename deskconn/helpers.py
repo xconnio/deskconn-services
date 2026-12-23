@@ -1,13 +1,11 @@
-import os
 import base64
 import secrets
 import hashlib
 from datetime import datetime, timezone, timedelta
 
 import resend
-from dotenv import load_dotenv
 
-load_dotenv()
+from deskconn import config
 
 EMAIL_FROM = "Deskconn <noreply@deskconn.com>"
 # Aliases of the Resend templates defined in deskconn/email_templates.py
@@ -15,15 +13,6 @@ EMAIL_TEMPLATE_VERIFICATION_CODE = "deskconn-verification-code"
 EMAIL_TEMPLATE_DESKTOP_INVITE = "deskconn-desktop-invite"
 CLI_LOGIN_TTL_SECONDS = 600
 CLI_LOGIN_POLL_INTERVAL_SECONDS = 3
-CLI_LOGIN_URL = os.getenv("DESKCONN_CLI_LOGIN_URL", "https://web.deskconn.com/cli/authorize")
-
-X_DEBUG = os.getenv("X_DEBUG", "false").lower() in ("true", "1", "yes", "on")
-
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", None)
-if not X_DEBUG:
-    if RESEND_API_KEY is None or RESEND_API_KEY == "":
-        raise ValueError("'RESEND_API_KEY' missing in environment variables.")
-    resend.api_key = RESEND_API_KEY
 
 
 def utcnow():
@@ -74,7 +63,7 @@ def send_template_email(to: str, template: str, variables: dict[str, str | int])
 
 
 def send_email(params: resend.Emails.SendParams) -> None:
-    if X_DEBUG:
+    if config.debug():
         print("-------------------------------------")
         print(f"[X_DEBUG] {params['template']['id']} email to {params['to']}: {params['template']['variables']}")
         print("-------------------------------------")

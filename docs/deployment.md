@@ -32,6 +32,10 @@ uv pip install -e '.[test]'
 | `DESKCONN_CLI_LOGIN_URL` | Where the CLI's browser login is approved |
 | `DESKCONN_SHARE_URL` | The share site, for named shares' links |
 
+The service checks at startup that the database, router and, unless `X_DEBUG` is
+on, email settings are there. Migrations need only `DESKCONN_DATABASE_URL`, and
+the email template sync only `RESEND_API_KEY`.
+
 Use deployment-specific credentials outside local development. The service's
 public key goes in the router's `router.yaml`, under the `deskconn-account-service`
 user, whose role lets it register its RPCs and call the `io.xconn.iam.*` it needs.

@@ -1,10 +1,9 @@
 # ruff: noqa: E501
 """Resend email templates. Sync them to Resend with: python -m deskconn.email_templates"""
 
-import os
-
 import resend
 
+from deskconn import config
 from deskconn.helpers import (
     EMAIL_FROM,
     EMAIL_TEMPLATE_DESKTOP_INVITE,
@@ -91,8 +90,6 @@ def sync() -> None:
 
 
 if __name__ == "__main__":
-    from dotenv import load_dotenv
-
-    load_dotenv()
-    resend.api_key = os.environ["RESEND_API_KEY"]
+    config.load()
+    resend.api_key = config.required("RESEND_API_KEY")
     sync()

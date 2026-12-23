@@ -2,17 +2,13 @@ import base64
 import functools
 import hashlib
 import hmac
-import os
 from datetime import datetime, timedelta, timezone
 
-from dotenv import load_dotenv
 from xconn.exception import ApplicationError
 from xconn.types import CallDetails
 
-from deskconn import router
+from deskconn import config, router
 from deskconn.share import uris
-
-load_dotenv()
 
 ROLE_CRYPTOSIGN_USER = "user:cryptosign"
 # A share's recipient on the sender's machine realm (ticket login).
@@ -22,7 +18,6 @@ ROLE_ANONYMOUS_CLI = "xconnio:deskconn:app:cli"
 # A machine's daemon, on its own realm.
 ROLE_MACHINE = "resource"
 
-SHARE_URL = os.getenv("DESKCONN_SHARE_URL", "https://share.deskconn.com").rstrip("/")
 # How long the share site has to redeem a sign-in code.
 SIGN_IN_TTL = timedelta(minutes=2)
 # What the share site's key is called among the account's keys.
@@ -113,7 +108,7 @@ def share_status(share, now: datetime, owner_can_share: bool = True) -> str:
 
 def share_link(share_id: str) -> str:
     """A named share's link. Public links carry a token only the sharer has."""
-    return f"{SHARE_URL}/s/{share_id}"
+    return f"{config.share_url()}/s/{share_id}"
 
 
 def machine_authid(details: CallDetails) -> str:
@@ -142,7 +137,7 @@ def ticket_key() -> bytes:
     """Signs named recipients' tickets: from the service's key, so they survive a restart. Read on
     first use, so migrations run without it."""
     return hashlib.sha256(
-        b"deskconn-share-recipient-ticket" + os.environ["DESKCONN_ACCOUNT_PRIVATE_KEY"].encode()
+        b"deskconn-share-recipient-ticket" + config.required("DESKCONN_ACCOUNT_PRIVATE_KEY").encode()
     ).digest()
 
 

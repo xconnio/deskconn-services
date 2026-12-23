@@ -441,7 +441,7 @@ async def test_create(monkeypatch, call, user, creating):
     assert creating.created[-1].auth_token_hash == "a" * 64
     assert result.args[0]["link"] is None
     # The sharer builds it on the share site's address, whichever deployment this is.
-    assert result.args[0]["share_url"] == helpers.SHARE_URL
+    assert result.args[0]["share_url"] == "https://share.deskconn.com"
 
     # Secrets are one-time unless asked otherwise.
     await call(create, [SHARE_ID, MACHINE, "secret", "db password"], details, {**ticket, "size": 9})

@@ -15,6 +15,7 @@ from pydantic import (
 )
 from pydantic.networks import validate_email
 
+from deskconn import config
 from deskconn.share import helpers, models
 
 DateTimeStr = Annotated[AwareDatetime, PlainSerializer(lambda v: v.isoformat(), return_type=str)]
@@ -79,7 +80,7 @@ class ShareView(BaseModel):
     @computed_field
     def share_url(self) -> str:
         """The share site's address, for the sharer to build a public link on (its token is theirs)."""
-        return helpers.SHARE_URL
+        return config.share_url()
 
     @computed_field
     def status(self) -> str:

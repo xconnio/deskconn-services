@@ -1,16 +1,10 @@
-import os
+import functools
 
-from dotenv import load_dotenv
 from sqlalchemy import event
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
-load_dotenv()
-
-DATABASE_URL = os.getenv("DESKCONN_DATABASE_URL", None)
-
-if DATABASE_URL is None or DATABASE_URL == "":
-    raise ValueError("'DESKCONN_DATABASE_URL' missing in environment variables.")
+from deskconn import config
 
 # The tables' schemas on Postgres. SQLite has none.
 SCHEMAS = ("deskconn", "share")
@@ -46,11 +40,13 @@ def make_engine(url: str, **kwargs) -> AsyncEngine:
     return engine
 
 
-engine = make_engine(DATABASE_URL, echo=False)
-
-AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False, autoflush=False, autocommit=False)
+@functools.cache
+def session_maker() -> async_sessionmaker:
+    """The service's sessions, on one engine made on first use."""
+    engine = make_engine(config.database_url(), echo=False)
+    return async_sessionmaker(engine, expire_on_commit=False, autoflush=False, autocommit=False)
 
 
 async def get_database() -> AsyncSession:
-    async with AsyncSessionLocal() as session:
+    async with session_maker()() as session:
         yield session
