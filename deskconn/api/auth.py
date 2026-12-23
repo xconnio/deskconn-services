@@ -6,7 +6,7 @@ from xconn.exception import ApplicationError
 from sqlalchemy.ext.asyncio import AsyncSession
 from xconn.types import Depends, CallDetails
 
-from deskconn import schemas, uris, helpers, models, router
+from deskconn import config, schemas, uris, helpers, models, router
 from deskconn.database.database import get_database
 from deskconn.database.backend import cli_login as cli_login_backend
 
@@ -50,7 +50,7 @@ async def start_cli_login(
         device_code=device_code,
         user_code=db_login.user_code,
         # No code in the link: the user types it from their terminal, so a forwarded link can't be approved.
-        verification_uri=helpers.CLI_LOGIN_URL,
+        verification_uri=config.cli_login_url(),
         expires_in=helpers.CLI_LOGIN_TTL_SECONDS,
         interval=helpers.CLI_LOGIN_POLL_INTERVAL_SECONDS,
     )

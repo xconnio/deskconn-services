@@ -1,8 +1,10 @@
 from xconn import App
 from xconn.app import ExecutionMode
 
+from deskconn import config
 from deskconn.api.auth import component as auth_component
 from deskconn.api.email import component as email_component
+from deskconn.database.database import session_maker
 from deskconn.share.api import component as share_component
 
 
@@ -17,20 +19,22 @@ app.set_schema_procedure("com.deskconn.account.schema.get")
 
 
 def run():
-    import os
-
-    from dotenv import load_dotenv
+    import resend
     from xconn.framework import ClientConfig, connect
 
-    load_dotenv()
+    config.load()
+    # Fail now rather than on the first call that needs them.
+    session_maker()
+    if not config.debug():
+        resend.api_key = config.required("RESEND_API_KEY")
     connect(
         "main:app",
         ClientConfig(
-            url=os.environ["ROUTER_URL"],
+            url=config.required("ROUTER_URL"),
             realm="com.deskconn",
-            authid=os.environ["DESKCONN_ACCOUNT_AUTHID"],
+            authid=config.required("DESKCONN_ACCOUNT_AUTHID"),
             authmethod="cryptosign",
-            private_key=os.environ["DESKCONN_ACCOUNT_PRIVATE_KEY"],
+            private_key=config.required("DESKCONN_ACCOUNT_PRIVATE_KEY"),
             serializer="msgpack",
         ),
     )
