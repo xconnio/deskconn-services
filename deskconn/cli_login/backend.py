@@ -1,7 +1,7 @@
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deskconn import helpers, models, schemas
+from deskconn.cli_login import helpers, models, schemas
 
 
 async def delete_expired_cli_logins(db: AsyncSession) -> None:

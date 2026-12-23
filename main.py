@@ -2,8 +2,8 @@ from xconn import App
 from xconn.app import ExecutionMode
 
 from deskconn import config
-from deskconn.api.auth import component as auth_component
 from deskconn.api.email import component as email_component
+from deskconn.cli_login.api import component as cli_login_component
 from deskconn.database.session import session_maker
 from deskconn.share.api import component as share_component
 
@@ -12,7 +12,7 @@ app = App()
 app.set_execution_mode(ExecutionMode.ASYNC)
 
 
-app.include_component(auth_component)
+app.include_component(cli_login_component)
 app.include_component(email_component)
 app.include_component(share_component)
 app.set_schema_procedure("com.deskconn.account.schema.get")

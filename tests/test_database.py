@@ -8,9 +8,10 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select
 
-from deskconn import helpers, models, router
-from deskconn import schemas as deskconn_schemas
-from deskconn.database.backend import cli_login as cli_login_backend
+from deskconn import router
+from deskconn.cli_login import backend as cli_login_backend
+from deskconn.cli_login import helpers, models
+from deskconn.cli_login import schemas as cli_login_schemas
 from deskconn.share import helpers as share_helpers
 from deskconn.share import models as share_models
 from deskconn.share import schemas
@@ -152,7 +153,7 @@ async def test_the_owner_lock_holds_off_other_writers_on_sqlite(database):  # no
 
 @pytest.mark.asyncio
 async def test_a_cli_login_takes_only_its_first_answer(db):
-    data = deskconn_schemas.CLILoginCreate(
+    data = cli_login_schemas.CLILoginCreate(
         device_code_hash=helpers.hash_device_code("device-code"),
         user_code="ABCD-EFGH",
         public_key="aa" * 32,

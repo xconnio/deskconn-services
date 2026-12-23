@@ -11,8 +11,9 @@ from xconn.requests import RegisterRequest
 from xconn.types import Invocation
 
 from main import app
-from deskconn import helpers, router, uris
-from deskconn.api import auth
+from deskconn import router
+from deskconn.cli_login import api as auth
+from deskconn.cli_login import helpers, uris
 from deskconn.share import uris as share_uris
 
 # What clients and the router's config depend on, spelled out: a procedure's callers' roles (none: anyone).
@@ -125,7 +126,7 @@ def cli_login_handler(name):
 
 
 def test_cli_login_purpose_defaults_to_login_for_older_clis():
-    from deskconn import schemas
+    from deskconn.cli_login import schemas
 
     assert schemas.CLILoginStart(public_key="ab" * 32, hostname="laptop").purpose == "login"
     with pytest.raises(ValueError):
@@ -142,7 +143,7 @@ def test_user_code_is_typed_back_in_any_case():
 
 @pytest.mark.asyncio
 async def test_cli_login_start_keeps_the_code_out_of_the_link(monkeypatch):
-    from deskconn import schemas
+    from deskconn.cli_login import schemas
 
     created = []
 
@@ -166,7 +167,7 @@ async def test_cli_login_start_keeps_the_code_out_of_the_link(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_cli_login_start_rejects_a_registered_key(monkeypatch):
-    from deskconn import schemas
+    from deskconn.cli_login import schemas
 
     monkeypatch.setattr(auth, "live_key", AsyncMock(return_value=object()))
     rs = schemas.CLILoginStart(public_key="ab" * 32, hostname="laptop")
@@ -189,7 +190,7 @@ async def test_cli_login_start_rejects_a_registered_key(monkeypatch):
 )
 async def test_cli_login_poll(monkeypatch, status, expires_in, key_exists, answer):
     from datetime import timedelta
-    from deskconn import models
+    from deskconn.cli_login import models
 
     db_login = SimpleNamespace(
         status=models.CLILoginStatus(status),
@@ -275,7 +276,7 @@ async def test_a_cli_login_answered_meanwhile_is_not_answered_again(monkeypatch,
 @pytest.mark.parametrize("answer", ["approve_cli_login", "deny_cli_login"])
 async def test_cli_login_answer_restarts_the_expiry(answer):
     """The CLI gets a full window to collect an answer, even one given at the last moment."""
-    from deskconn.database.backend import cli_login
+    from deskconn.cli_login import backend
 
     statements = []
 
@@ -288,7 +289,7 @@ async def test_cli_login_answer_restarts_the_expiry(answer):
             pass
 
     args = ("x@example.com",) if answer == "approve_cli_login" else ()
-    await getattr(cli_login, answer)(DB(), SimpleNamespace(id=1), *args)
+    await getattr(backend, answer)(DB(), SimpleNamespace(id=1), *args)
 
     [stmt] = statements
     assert stmt.compile().params["expires_at"] > helpers.utcnow()
