@@ -68,4 +68,4 @@ async def test_a_failed_delivery_is_reported_to_the_router(monkeypatch):
     send = await handler()
     with pytest.raises(ApplicationError) as error:
         await send(Invocation(["a@example.com", "1", "login"], {}, IAM))
-    assert error.value.uri == email.EMAIL_NOT_SENT
+    assert error.value.uri == "com.deskconn.error.email_not_sent"

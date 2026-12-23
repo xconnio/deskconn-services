@@ -176,3 +176,12 @@ async def test_a_cli_login_takes_only_its_first_answer(db):
     # A grant that failed puts it back, for the user to approve again.
     await cli_login_backend.reopen_cli_login(db, pending, "alice@example.com")
     assert await cli_login_backend.get_pending_cli_login_by_user_code(db, "ABCD-EFGH") is not None
+
+
+@pytest.mark.asyncio
+async def test_a_sign_in_code_is_taken_once(db):
+    await sign_in_backend.create_sign_in(db, "hash", "challenge", "a@example.com", NOW + timedelta(minutes=5), "shell")
+
+    taken = await sign_in_backend.take_sign_in(db, "hash")
+    assert (taken.challenge, taken.email, taken.app) == ("challenge", "a@example.com", "shell")
+    assert await sign_in_backend.take_sign_in(db, "hash") is None
