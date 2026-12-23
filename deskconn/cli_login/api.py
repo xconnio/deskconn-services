@@ -6,9 +6,10 @@ from xconn.exception import ApplicationError
 from sqlalchemy.ext.asyncio import AsyncSession
 from xconn.types import Depends, CallDetails
 
-from deskconn import config, schemas, uris, helpers, models, router
+from deskconn import config, router
+from deskconn.cli_login import backend as cli_login_backend
+from deskconn.cli_login import helpers, models, schemas, uris
 from deskconn.database.session import get_database
-from deskconn.database.backend import cli_login as cli_login_backend
 
 component = Component()
 # Accounts signed in with a key: the router signs in only verified ones.

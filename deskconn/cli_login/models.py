@@ -4,7 +4,7 @@ import uuid
 from sqlalchemy import BigInteger, Enum, Text
 from sqlalchemy.orm import mapped_column
 
-from deskconn import helpers
+from deskconn.cli_login import helpers
 from deskconn.database.base import Base
 from deskconn.database.types import Id, UtcDateTime
 
