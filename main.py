@@ -4,7 +4,7 @@ from xconn.app import ExecutionMode
 from deskconn import config
 from deskconn.api.auth import component as auth_component
 from deskconn.api.email import component as email_component
-from deskconn.database.database import session_maker
+from deskconn.database.session import session_maker
 from deskconn.share.api import component as share_component
 
 

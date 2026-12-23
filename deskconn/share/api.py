@@ -10,7 +10,7 @@ from xconn.types import CallDetails, Depends
 
 from deskconn import router
 from deskconn.share import helpers, models, schemas, uris
-from deskconn.database.database import get_database
+from deskconn.database.session import get_database
 from deskconn.share.backend import share as share_backend
 from deskconn.share.backend import sign_in as sign_in_backend
 
@@ -123,7 +123,7 @@ async def create(rs: schemas.ShareCreate, details: CallDetails, db: Annotated[As
 
     # Held until create_share commits, so the count below stays true.
     await share_backend.lock_owner_shares(db, db_user.id)
-    # Shares that ended long ago are deleted here.
+    # Shares that ended long ago are deleted here, and kept if the share is refused: nothing commits.
     await share_backend.purge_shares(db, db_user.id, now - helpers.PURGE_AFTER)
     if await share_backend.count_active_shares(db, db_user.id, now) >= helpers.MAX_ACTIVE_SHARES:
         raise ApplicationError(uris.ERROR_SHARE_LIMIT, f"At most {helpers.MAX_ACTIVE_SHARES} active shares per user")

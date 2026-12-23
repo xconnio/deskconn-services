@@ -1,17 +1,12 @@
 import enum
 import uuid
 
-from sqlalchemy import BigInteger, Enum, MetaData, Text
-from sqlalchemy.orm import declarative_base, mapped_column
+from sqlalchemy import BigInteger, Enum, Text
+from sqlalchemy.orm import mapped_column
 
 from deskconn import helpers
+from deskconn.database.base import Base
 from deskconn.database.types import Id, UtcDateTime
-
-
-DESKCONN_SCHEMA = "deskconn"
-
-metadata = MetaData(schema=DESKCONN_SCHEMA)
-Base = declarative_base(metadata=metadata)
 
 
 class CLILoginStatus(str, enum.Enum):

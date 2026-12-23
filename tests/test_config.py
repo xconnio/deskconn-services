@@ -6,7 +6,7 @@ import pytest
 import resend
 import xconn.framework
 
-from deskconn.database.database import session_maker
+from deskconn.database.session import session_maker
 from main import run
 from tests.database import ROOT
 

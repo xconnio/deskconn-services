@@ -9,7 +9,7 @@ import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from deskconn.database.database import make_engine
+from deskconn.database.session import make_engine
 
 ROOT = Path(__file__).resolve().parent.parent
 

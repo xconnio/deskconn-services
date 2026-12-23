@@ -3,8 +3,8 @@ import enum
 from sqlalchemy import BigInteger, Enum, ForeignKey, Integer, Text
 from sqlalchemy.orm import mapped_column, relationship
 
+from deskconn.database.base import Base
 from deskconn.database.types import Id, UtcDateTime
-from deskconn.models import Base
 from deskconn.share import helpers
 
 SHARE_SCHEMA = "share"

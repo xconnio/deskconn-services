@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from xconn.types import Depends, CallDetails
 
 from deskconn import config, schemas, uris, helpers, models, router
-from deskconn.database.database import get_database
+from deskconn.database.session import get_database
 from deskconn.database.backend import cli_login as cli_login_backend
 
 component = Component()
