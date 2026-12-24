@@ -71,4 +71,4 @@ make test
 ```
 
 `make format` applies formatting. See [testing](docs/testing.md) for test scope
-and the optional real-router integration test.
+and running the database tests on Postgres.
