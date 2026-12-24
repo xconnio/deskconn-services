@@ -16,7 +16,8 @@ from deskconn.share import helpers as share_helpers
 from deskconn.share import models as share_models
 from deskconn.share import schemas
 from deskconn.share.backend import share as share_backend
-from deskconn.share.backend import sign_in as sign_in_backend
+from deskconn.sign_in import backend as sign_in_backend
+from deskconn.sign_in import models as sign_in_models
 from tests.database import database  # noqa: F401 (fixture)
 
 NOW = helpers.utcnow()
@@ -115,7 +116,7 @@ async def test_a_deleted_account_or_machine_takes_its_rows(db):
     await share_backend.delete_owned_shares(db, alice.id)
     await sign_in_backend.forget_account(db, alice.email)
     await db.commit()
-    assert (await db.execute(select(share_models.SignIn))).first() is None
+    assert (await db.execute(select(sign_in_models.SignIn))).first() is None
     assert (await db.execute(select(share_models.Recipient))).first() is None, "recipients go with their share"
 
     await share_backend.delete_machine_shares(db, laptop.id)

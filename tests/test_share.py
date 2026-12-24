@@ -14,6 +14,8 @@ from xconn.types import Invocation
 from deskconn import router
 from deskconn.share import helpers, models, uris
 from deskconn.share import api
+from deskconn.sign_in import helpers as sign_in_helpers
+from deskconn.sign_in import uris as sign_in_uris
 from main import app
 
 NOW = helpers.utcnow()
@@ -139,7 +141,7 @@ def call(monkeypatch, db):
     """Registers a procedure as the router would, with the database dependency replaced by db."""
 
     async def call(uri, args, details, kwargs=None):
-        handler = api.component.procedures[uri]
+        handler = app.procedures[uri]
 
         @asynccontextmanager
         async def dependency():
@@ -490,7 +492,7 @@ async def test_info_visibility(monkeypatch, call, user):
     await raises(uris.ERROR_SHARE_NOT_FOUND, call(info, [SHARE_ID], as_("c@example.com")))
     # A named recipient gets a ticket to join the machine's realm with, with its key or the share site's.
     ROUTER.account("a@example.com")
-    for role in (helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE):
+    for role in (helpers.ROLE_CRYPTOSIGN_USER, sign_in_helpers.ROLE_SHARE_SITE):
         result = await call(info, [SHARE_ID], as_("a@example.com", role))
         assert result.args[0]["link"] == helpers.share_link(SHARE_ID)
         authid = result.args[0]["guest_authid"]
@@ -500,14 +502,14 @@ async def test_info_visibility(monkeypatch, call, user):
 
     # The owner too: the share site's key can't join the machine's realm.
     use_share(monkeypatch, make_share(recipients=["a@example.com"]))
-    result = await call(info, [SHARE_ID], as_(OWNER.email, helpers.ROLE_SHARE_SITE))
+    result = await call(info, [SHARE_ID], as_(OWNER.email, sign_in_helpers.ROLE_SHARE_SITE))
     assert result.args[0]["guest_authid"] == helpers.recipient_authid(SHARE_ID, OWNER.email)
     # A public share has none: its link's ticket joins.
     use_share(monkeypatch, make_share())
     assert (await call(info, [SHARE_ID], as_(OWNER.email))).args[0]["guest_ticket"] is None
 
 
-@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
+@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, sign_in_helpers.ROLE_SHARE_SITE])
 @pytest.mark.asyncio
 async def test_list_shows_status_and_named_links(monkeypatch, call, user, role):
     details = {"caller_authid": user.email, "caller_authrole": role}
@@ -534,14 +536,14 @@ async def test_received_looks_up_the_callers_email(monkeypatch, call, user):
     result = await call(
         "com.deskconn.share.received",
         [],
-        {"caller_authid": "a@example.com", "caller_authrole": helpers.ROLE_SHARE_SITE},
+        {"caller_authid": "a@example.com", "caller_authrole": sign_in_helpers.ROLE_SHARE_SITE},
     )
     assert received.call_args.args[1] == "a@example.com"
     assert [(s["id"], s["status"]) for s in result.args] == [("mine", "available"), ("gone", "revoked")]
     assert result.args[0]["sender_email"] == "owner@example.com"
 
 
-@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
+@pytest.mark.parametrize("role", [helpers.ROLE_CRYPTOSIGN_USER, sign_in_helpers.ROLE_SHARE_SITE])
 @pytest.mark.asyncio
 async def test_revoke(monkeypatch, call, db, user, role):
     details = {"caller_authid": user.email, "caller_authrole": role}
@@ -595,8 +597,8 @@ async def test_create_share_with_an_id_taken_meanwhile_says_so():
 
 VERIFIER = "v" * 43
 SIGNIN_EMAIL = "a@example.com"
-AS_USER = {"caller_authid": SIGNIN_EMAIL, "caller_authrole": helpers.ROLE_CRYPTOSIGN_USER}
-AS_SHARE_SITE = {"caller_authid": "deskconn-cli", "caller_authrole": helpers.ROLE_ANONYMOUS_CLI}
+AS_USER = {"caller_authid": SIGNIN_EMAIL, "caller_authrole": sign_in_helpers.ROLE_CRYPTOSIGN_USER}
+AS_SHARE_SITE = {"caller_authid": "deskconn-cli", "caller_authrole": sign_in_helpers.ROLE_ANONYMOUS_CLI}
 
 
 @pytest.fixture
@@ -622,7 +624,9 @@ def sign_ins(monkeypatch):
 
 def signin_authorize(call, challenge=None, details=AS_USER, app=None):
     kwargs = {"app": app} if app else None
-    return call("com.deskconn.share.signin.authorize", [challenge or helpers.pkce_challenge(VERIFIER)], details, kwargs)
+    return call(
+        "com.deskconn.share.signin.authorize", [challenge or sign_in_helpers.pkce_challenge(VERIFIER)], details, kwargs
+    )
 
 
 def signin_redeem(call, code, verifier=VERIFIER, details=AS_SHARE_SITE):
@@ -633,21 +637,23 @@ def signin_redeem(call, code, verifier=VERIFIER, details=AS_SHARE_SITE):
 async def test_sign_in_registers_the_key_with_the_verifier_once(call, sign_ins):
     code = (await signin_authorize(call)).args[0]["code"]
     # Only its hash is kept.
-    assert list(sign_ins) == [helpers.hash_ticket(code)]
+    assert list(sign_ins) == [sign_in_helpers.hash_code(code)]
 
     result = await signin_redeem(call, code)
     assert result.args[0] == {"authid": SIGNIN_EMAIL, "expires_at": "2027-01-01T00:00:00+00:00"}
     # A key of the share site's role, which may only look up shares.
-    assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, helpers.SHARE_SITE_KEY_NAME, helpers.ROLE_SHARE_SITE)]
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
+    assert ROUTER.grants == [
+        (SIGNIN_EMAIL, "ab" * 32, sign_in_helpers.SHARE_SITE_KEY_NAME, sign_in_helpers.ROLE_SHARE_SITE)
+    ]
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
 
 
 @pytest.mark.parametrize(
     "app, name, role",
     [
-        ("files", helpers.FILES_SITE_KEY_NAME, helpers.ROLE_FILES_SITE),
-        ("shell", helpers.SHELL_SITE_KEY_NAME, helpers.ROLE_SHELL_SITE),
-        ("review", helpers.REVIEW_SITE_KEY_NAME, helpers.ROLE_REVIEW_SITE),
+        ("files", sign_in_helpers.FILES_SITE_KEY_NAME, sign_in_helpers.ROLE_FILES_SITE),
+        ("shell", sign_in_helpers.SHELL_SITE_KEY_NAME, sign_in_helpers.ROLE_SHELL_SITE),
+        ("review", sign_in_helpers.REVIEW_SITE_KEY_NAME, sign_in_helpers.ROLE_REVIEW_SITE),
     ],
 )
 @pytest.mark.asyncio
@@ -655,7 +661,7 @@ async def test_a_site_signing_in_gets_a_key_with_its_own_role(call, sign_ins, ap
     code = (await signin_authorize(call, app=app)).args[0]["code"]
     await signin_redeem(call, code)
     assert ROUTER.grants == [(SIGNIN_EMAIL, "ab" * 32, name, role)]
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
 
     with pytest.raises(ApplicationError):
         await signin_authorize(call, app="elsewhere")
@@ -666,13 +672,13 @@ async def test_a_site_signing_in_gets_a_key_with_its_own_role(call, sign_ins, ap
 async def test_sign_in_refuses_a_wrong_verifier_and_an_expired_code(call, sign_ins, app):
     code = (await signin_authorize(call, app=app)).args[0]["code"]
     # A wrong verifier uses the code up.
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code, verifier="w" * 43))
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, "made-up"))
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code, verifier="w" * 43))
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, "made-up"))
 
     code = (await signin_authorize(call, app=app)).args[0]["code"]
-    sign_ins[helpers.hash_ticket(code)].expires_at = helpers.utcnow()
-    await raises(uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
+    sign_ins[sign_in_helpers.hash_code(code)].expires_at = sign_in_helpers.utcnow()
+    await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
     assert ROUTER.grants == []
 
 

@@ -13,6 +13,8 @@ PostgreSQL.
 - **Shares:** files shared from a machine by link or to named accounts. Machines
   call in through their own realm, and recipients join it with a ticket
   ([protocol](docs/shares.md)).
+- **Browser sign-in:** the share, files, shell and review sites' login through
+  the web app ([protocol](docs/sign-in.md)).
 
 ## How it fits
 
