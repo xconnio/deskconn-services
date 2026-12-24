@@ -6,7 +6,7 @@ from xconn.types import Invocation
 
 from deskconn import router
 from deskconn.email import api, delivery
-from tests.test_core import RegistrationSession
+from tests.router import RegistrationSession
 
 URI = "com.deskconn.email.send"
 IAM = {"caller_authrole": router.ROLE}

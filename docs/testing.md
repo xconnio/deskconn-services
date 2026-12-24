@@ -21,9 +21,17 @@ make test
 ```
 
 The test configuration supplies an isolated database URL and enables debug email
-mode. Most tests check procedure registration, callers' roles and identities, the
-CLI login, shares and the service launcher, with the database and the router's
-procedures mocked.
+mode. Each feature has its own test file, with the database and the router's
+procedures mocked:
+
+- `tests/test_app.py`: the launcher, the registered procedures and their callers'
+  roles, the schema and the error URIs
+- `tests/test_config.py`: settings and starting the installed package
+- `tests/test_cli_login.py`, `tests/test_email.py`, `tests/test_share.py`,
+  `tests/test_sign_in.py`: the features
+- `tests/test_share_keys.py`: the key vectors shared with the daemon and the share site
+
+`tests/router.py` holds the fake router. No test connects to a real one.
 
 `tests/test_database.py` runs the queries on a real database: on SQLite always,
 and on Postgres too when `TEST_POSTGRES_URL` is set, as CI does:
