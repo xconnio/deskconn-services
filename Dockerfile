@@ -11,7 +11,7 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 ENV PATH="/root/.local/bin:${PATH}"
 
 # Copy project files
-COPY pyproject.toml main.py alembic.ini /app/
+COPY pyproject.toml alembic.ini /app/
 COPY deskconn/ /app/deskconn/
 COPY alembic/ /app/alembic/
 COPY docker/postgres/init/ /app/postgres-init/
@@ -29,4 +29,4 @@ WORKDIR /app
 
 COPY --from=builder /app /app
 
-CMD ["python", "main.py"]
+CMD ["python", "-m", "deskconn"]
