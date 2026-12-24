@@ -12,13 +12,14 @@ from xconn.requests import RegisterRequest
 from xconn.types import Invocation
 
 from deskconn import router
+from deskconn.database.types import utcnow
 from deskconn.share import helpers, models, uris
 from deskconn.share import api
 from deskconn.sign_in import helpers as sign_in_helpers
 from deskconn.sign_in import uris as sign_in_uris
 from main import app
 
-NOW = helpers.utcnow()
+NOW = utcnow()
 SHARE_ID = "AAAAAAAAAAAAAAAAAAAAAA"
 TICKET = "ticket-from-the-link"
 MACHINE = "machine-1"
@@ -216,16 +217,16 @@ async def test_verify_named_recipient_ticket(monkeypatch, call):
     get_share = use_share(monkeypatch, share)
     verify, realm = "com.deskconn.share.verify", share.desktop_realm
     authid = helpers.recipient_authid(SHARE_ID, "a@example.com")
-    ticket = helpers.recipient_ticket(authid, realm, helpers.utcnow())
+    ticket = helpers.recipient_ticket(authid, realm, utcnow())
 
     result = await call(verify, [authid, ticket, realm], AS_ROUTER)
     assert result.args == [{"authid": authid, "authrole": helpers.ROLE_SHARE_GUEST}]
     assert get_share.call_args.args[1] == SHARE_ID
 
     other = helpers.recipient_authid(SHARE_ID, "b@example.com")
-    expired = helpers.recipient_ticket(authid, realm, helpers.utcnow() - helpers.RECIPIENT_TICKET_TTL)
+    expired = helpers.recipient_ticket(authid, realm, utcnow() - helpers.RECIPIENT_TICKET_TTL)
     for authid_, ticket_, realm_ in (
-        (other, helpers.recipient_ticket(other, realm, helpers.utcnow()), realm),
+        (other, helpers.recipient_ticket(other, realm, utcnow()), realm),
         (authid, ticket, "realm-2"),
         (authid, expired, realm),
     ):
@@ -412,12 +413,12 @@ async def test_create(monkeypatch, call, user, creating):
 
     # A start already past: the default end is a week from now, not from it.
     await call(create, args, details, {**ticket, "not_before": (NOW - timedelta(days=30)).isoformat()})
-    assert creating.created.pop().not_after > helpers.utcnow() + timedelta(days=6)
+    assert creating.created.pop().not_after > utcnow() + timedelta(days=6)
 
     # A start late in the year: the default end is cut to a year from now.
     late = NOW + timedelta(days=362)
     await call(create, args, details, {**ticket, "not_before": late.isoformat()})
-    assert late < creating.created.pop().not_after <= helpers.utcnow() + helpers.MAX_TTL
+    assert late < creating.created.pop().not_after <= utcnow() + helpers.MAX_TTL
 
     result = await call(create, args, details, {"recipients": ["B@example.com", "a@example.com", "b@Example.com"]})
     share = creating.created[0]
@@ -429,7 +430,7 @@ async def test_create(monkeypatch, call, user, creating):
     # Creating a share first deletes the owner's shares that ended over 90 days ago.
     db, owner_id, before = creating.purge.call_args.args
     assert owner_id == user.id
-    assert abs((helpers.utcnow() - helpers.PURGE_AFTER) - before) < timedelta(seconds=5)
+    assert abs((utcnow() - helpers.PURGE_AFTER) - before) < timedelta(seconds=5)
     # The link has no token: it works only for those users, once logged in.
     assert result.args[0]["status"] == "available"
     assert result.args[0]["link"] == helpers.share_link(SHARE_ID)
@@ -498,7 +499,7 @@ async def test_info_visibility(monkeypatch, call, user):
         authid = result.args[0]["guest_authid"]
         assert authid == helpers.recipient_authid(SHARE_ID, "a@example.com")
         ticket = result.args[0]["guest_ticket"]
-        assert helpers.recipient_ticket_valid(ticket, authid, share.desktop_realm, helpers.utcnow())
+        assert helpers.recipient_ticket_valid(ticket, authid, share.desktop_realm, utcnow())
 
     # The owner too: the share site's key can't join the machine's realm.
     use_share(monkeypatch, make_share(recipients=["a@example.com"]))
@@ -573,7 +574,7 @@ async def test_create_share_with_an_id_taken_meanwhile_says_so():
     from sqlalchemy.exc import IntegrityError
 
     from deskconn.share import schemas
-    from deskconn.share.backend import share as share_backend
+    from deskconn.share import backend as share_backend
 
     violation = IntegrityError("insert", {}, Exception("duplicate key"))
     db = MagicMock(commit=AsyncMock(side_effect=violation))
@@ -677,7 +678,7 @@ async def test_sign_in_refuses_a_wrong_verifier_and_an_expired_code(call, sign_i
     await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, "made-up"))
 
     code = (await signin_authorize(call, app=app)).args[0]["code"]
-    sign_ins[sign_in_helpers.hash_code(code)].expires_at = sign_in_helpers.utcnow()
+    sign_ins[sign_in_helpers.hash_code(code)].expires_at = utcnow()
     await raises(sign_in_uris.ERROR_SIGN_IN_INVALID, signin_redeem(call, code))
     assert ROUTER.grants == []
 

@@ -2,10 +2,11 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deskconn.cli_login import helpers, models, schemas
+from deskconn.database.types import utcnow
 
 
 async def delete_expired_cli_logins(db: AsyncSession) -> None:
-    stmt = delete(models.CLILogin).where(models.CLILogin.expires_at <= helpers.utcnow())
+    stmt = delete(models.CLILogin).where(models.CLILogin.expires_at <= utcnow())
     await db.execute(stmt)
     await db.commit()
 
@@ -28,7 +29,7 @@ async def get_pending_cli_login_by_user_code(db: AsyncSession, user_code: str) -
         select(models.CLILogin)
         .where(models.CLILogin.user_code == helpers.normalize_user_code(user_code))
         .where(models.CLILogin.status == models.CLILoginStatus.pending)
-        .where(models.CLILogin.expires_at > helpers.utcnow())
+        .where(models.CLILogin.expires_at > utcnow())
     )
     result = await db.execute(stmt)
 

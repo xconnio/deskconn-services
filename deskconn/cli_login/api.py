@@ -10,6 +10,7 @@ from deskconn import config, router
 from deskconn.cli_login import backend as cli_login_backend
 from deskconn.cli_login import helpers, models, schemas, uris
 from deskconn.database.session import get_database
+from deskconn.database.types import utcnow
 
 component = Component()
 # Accounts signed in with a key: the router signs in only verified ones.
@@ -20,7 +21,7 @@ async def live_key(public_key: str, email: str | None = None) -> router.Key | No
     """The unexpired key, if registered (to `email`'s account, if given). An expired key is
     replaced when granted again."""
     key = await router.key(component.session, public_key)
-    if key is None or key.expired(helpers.utcnow()) or (email is not None and key.email != email.lower()):
+    if key is None or key.expired(utcnow()) or (email is not None and key.email != email.lower()):
         return None
     return key
 
@@ -102,7 +103,7 @@ async def deny_cli_login(user_code: str, db: Annotated[AsyncSession, Depends(get
 async def poll_cli_login(device_code: str, db: Annotated[AsyncSession, Depends(get_database)]):
     db_login = await cli_login_backend.get_cli_login_by_device_code(db, device_code)
     # start_cli_login deletes expired logins, so one left here just answers expired.
-    if db_login is None or helpers.utcnow() >= db_login.expires_at:
+    if db_login is None or utcnow() >= db_login.expires_at:
         return schemas.CLILoginPoll(status="expired")
 
     if db_login.status == models.CLILoginStatus.pending:

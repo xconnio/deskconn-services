@@ -16,6 +16,7 @@ from pydantic import (
 from pydantic.networks import validate_email
 
 from deskconn import config
+from deskconn.database.types import utcnow
 from deskconn.share import helpers, models
 
 DateTimeStr = Annotated[AwareDatetime, PlainSerializer(lambda v: v.isoformat(), return_type=str)]
@@ -82,7 +83,7 @@ class ShareView(BaseModel):
 
     @computed_field
     def status(self) -> str:
-        return helpers.share_status(self, helpers.utcnow(), self.owner_can_share)
+        return helpers.share_status(self, utcnow(), self.owner_can_share)
 
 
 class ShareGet(ShareView):

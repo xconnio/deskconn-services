@@ -14,6 +14,7 @@ from main import app
 from deskconn import router
 from deskconn.cli_login import api as auth
 from deskconn.cli_login import helpers, uris
+from deskconn.database.types import utcnow
 from deskconn.share import uris as share_uris
 from deskconn.sign_in import uris as sign_in_uris
 
@@ -199,7 +200,7 @@ async def test_cli_login_poll(monkeypatch, status, expires_in, key_exists, answe
 
     db_login = SimpleNamespace(
         status=models.CLILoginStatus(status),
-        expires_at=helpers.utcnow() + timedelta(seconds=expires_in),
+        expires_at=utcnow() + timedelta(seconds=expires_in),
         public_key="ab" * 32,
         email="owner@example.com",
     )
@@ -297,7 +298,7 @@ async def test_cli_login_answer_restarts_the_expiry(answer):
     await getattr(backend, answer)(DB(), SimpleNamespace(id=1), *args)
 
     [stmt] = statements
-    assert stmt.compile().params["expires_at"] > helpers.utcnow()
+    assert stmt.compile().params["expires_at"] > utcnow()
 
 
 @pytest.mark.asyncio
@@ -320,7 +321,7 @@ async def test_only_a_live_key_of_the_account_counts(monkeypatch):
     keys = {
         "aa" * 32: router.Key(email="a@example.com", public_key="aa" * 32, expires_at=None, role=None),
         "bb" * 32: router.Key(
-            email="a@example.com", public_key="bb" * 32, expires_at=helpers.utcnow() - timedelta(minutes=1), role=None
+            email="a@example.com", public_key="bb" * 32, expires_at=utcnow() - timedelta(minutes=1), role=None
         ),
     }
 

@@ -1,10 +1,14 @@
 """Column types that read and write the same values on Postgres and SQLite."""
 
 import uuid
-from datetime import timezone
+from datetime import datetime, timezone
 
 from sqlalchemy import UUID, DateTime, Text
 from sqlalchemy.types import TypeDecorator
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class Id(TypeDecorator):

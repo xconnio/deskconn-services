@@ -9,7 +9,8 @@ from sqlalchemy.orm import aliased
 from xconn.exception import ApplicationError
 
 from deskconn import router
-from deskconn.share import helpers, models, schemas, uris
+from deskconn.database.types import utcnow
+from deskconn.share import models, schemas, uris
 
 
 async def get_share(db: AsyncSession, share_id: str) -> models.Share | None:
@@ -117,7 +118,7 @@ async def forget_recipient(db: AsyncSession, email: str) -> None:
     await db.execute(
         update(models.Share)
         .where(models.Share.id.in_(only_for_it), models.Share.revoked_at.is_(None))
-        .values(revoked_at=helpers.utcnow())
+        .values(revoked_at=utcnow())
     )
     await db.execute(delete(models.Recipient).where(models.Recipient.email == email, shared_with_others))
 

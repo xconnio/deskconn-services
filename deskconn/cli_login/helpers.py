@@ -1,14 +1,12 @@
 import base64
 import secrets
 import hashlib
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta
+
+from deskconn.database.types import utcnow
 
 CLI_LOGIN_TTL_SECONDS = 600
 CLI_LOGIN_POLL_INTERVAL_SECONDS = 3
-
-
-def utcnow():
-    return datetime.now(timezone.utc)
 
 
 def cli_login_expires_at() -> datetime:

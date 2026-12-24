@@ -1,7 +1,7 @@
 import base64
 import hashlib
 import hmac
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 ROLE_CRYPTOSIGN_USER = "user:cryptosign"
 # The anonymous login a site starts with, on com.deskconn.
@@ -37,10 +37,6 @@ SIGN_IN_APPS: dict[str, tuple[str, str]] = {
     "shell": (SHELL_SITE_KEY_NAME, ROLE_SHELL_SITE),
     "review": (REVIEW_SITE_KEY_NAME, ROLE_REVIEW_SITE),
 }
-
-
-def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 def hash_code(code: str) -> str:

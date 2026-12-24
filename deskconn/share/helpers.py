@@ -2,7 +2,7 @@ import base64
 import functools
 import hashlib
 import hmac
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from xconn.exception import ApplicationError
 from xconn.types import CallDetails
@@ -39,10 +39,6 @@ STATUS_ERRORS = {
     "expired": uris.ERROR_SHARE_EXPIRED,
     "exhausted": uris.ERROR_SHARE_EXHAUSTED,
 }
-
-
-def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 def hash_ticket(ticket: str) -> str:
