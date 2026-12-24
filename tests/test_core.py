@@ -10,8 +10,8 @@ from xconn.exception import ApplicationError
 from xconn.requests import RegisterRequest
 from xconn.types import Invocation
 
-from main import app
 from deskconn import router
+from deskconn.app import app
 from deskconn.cli_login import api as auth
 from deskconn.cli_login import helpers, uris
 from deskconn.database.types import utcnow
@@ -106,15 +106,14 @@ def test_error_uris_are_the_ones_clients_know():
 
 
 def test_service_launcher_uses_cryptosign(monkeypatch):
-    import xconn.framework
-    from main import run
+    from deskconn import __main__ as launcher
 
     monkeypatch.setenv("ROUTER_URL", "ws://127.0.0.1:1/ws")
     monkeypatch.setenv("DESKCONN_ACCOUNT_AUTHID", "test-account-service")
     monkeypatch.setenv("DESKCONN_ACCOUNT_PRIVATE_KEY", "01" * 32)
     captured = []
-    monkeypatch.setattr(xconn.framework, "connect", lambda app, config: captured.append((app, config)))
-    run()
+    monkeypatch.setattr(launcher, "connect", lambda app, config: captured.append((app, config)))
+    launcher.run()
 
     target, config = captured[0]
     assert import_app(target) is app

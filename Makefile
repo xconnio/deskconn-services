@@ -38,7 +38,7 @@ clean:
 
 run:
 	$(call check_defined,$(REQUIRED_VARS))
-	./.venv/bin/python main.py
+	./.venv/bin/python -m deskconn
 
 migration:
 	./.venv/bin/alembic revision --autogenerate -m "$(name)"

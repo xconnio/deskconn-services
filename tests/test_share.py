@@ -12,12 +12,12 @@ from xconn.requests import RegisterRequest
 from xconn.types import Invocation
 
 from deskconn import router
+from deskconn.app import app
 from deskconn.database.types import utcnow
 from deskconn.share import helpers, models, uris
 from deskconn.share import api
 from deskconn.sign_in import helpers as sign_in_helpers
 from deskconn.sign_in import uris as sign_in_uris
-from main import app
 
 NOW = utcnow()
 SHARE_ID = "AAAAAAAAAAAAAAAAAAAAAA"
