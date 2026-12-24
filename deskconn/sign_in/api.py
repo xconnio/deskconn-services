@@ -8,6 +8,7 @@ from xconn.types import CallDetails, Depends
 
 from deskconn import router
 from deskconn.database.session import get_database
+from deskconn.database.types import utcnow
 from deskconn.sign_in import backend as sign_in_backend
 from deskconn.sign_in import helpers, schemas, uris
 
@@ -40,7 +41,7 @@ async def signin_authorize(
 ):
     db_user = await caller(details)
 
-    now = helpers.utcnow()
+    now = utcnow()
     # Codes nobody redeemed are deleted here.
     await sign_in_backend.purge_sign_ins(db, now)
     code = secrets.token_urlsafe(32)
@@ -59,7 +60,7 @@ async def signin_authorize(
 async def signin_redeem(rs: schemas.SignInRedeem, db: Annotated[AsyncSession, Depends(get_database)]):
     # Taken before the verifier is checked: a wrong one uses the code up, so it can't be guessed at.
     db_sign_in = await sign_in_backend.take_sign_in(db, helpers.hash_code(rs.code))
-    valid = db_sign_in is not None and db_sign_in.expires_at > helpers.utcnow()
+    valid = db_sign_in is not None and db_sign_in.expires_at > utcnow()
     valid = valid and helpers.verifier_matches(rs.verifier, db_sign_in.challenge)
     db_user = await router.account(component.session, db_sign_in.email) if valid else None
     if db_user is None or not db_user.verified:

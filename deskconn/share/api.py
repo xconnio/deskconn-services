@@ -10,7 +10,8 @@ from xconn.types import CallDetails, Depends
 from deskconn import router
 from deskconn.share import helpers, models, schemas, uris
 from deskconn.database.session import get_database
-from deskconn.share.backend import share as share_backend
+from deskconn.database.types import utcnow
+from deskconn.share import backend as share_backend
 from deskconn.sign_in import backend as sign_in_backend
 from deskconn.sign_in.helpers import ROLE_SHARE_SITE
 
@@ -84,7 +85,7 @@ async def machine_share(db: AsyncSession, share_id: str, details: CallDetails, l
 
 
 def check_available(db_share: models.Share) -> None:
-    status = helpers.share_status(db_share, helpers.utcnow(), db_share.owner_can_share)
+    status = helpers.share_status(db_share, utcnow(), db_share.owner_can_share)
     if status != helpers.STATUS_AVAILABLE:
         raise ApplicationError(helpers.STATUS_ERRORS[status], f"Share '{db_share.id}' is {status}")
 
@@ -104,7 +105,7 @@ async def create(rs: schemas.ShareCreate, details: CallDetails, db: Annotated[As
             uris.ERROR_USER_NOT_AUTHORIZED, "Only the machine's owner and admins may share its files"
         )
 
-    now = helpers.utcnow()
+    now = utcnow()
     if rs.not_before and rs.not_before >= now + helpers.MAX_TTL:
         raise ApplicationError(uris.ERROR_INVALID_ARGUMENT, "not_before must be within a year from now")
     # Default end: a week after the start (or now, if it's past), at most a year from now.
@@ -169,7 +170,7 @@ async def revoke(share_id: str, details: CallDetails, db: Annotated[AsyncSession
 
     # The machine refuses its downloads at share.authorize, and drops it at its next share.sync.
     if db_share.revoked_at is None:
-        db_share.revoked_at = helpers.utcnow()
+        db_share.revoked_at = utcnow()
         await db.commit()
 
 
@@ -215,9 +216,7 @@ async def info(
     # A named share's recipient, or its owner on the share site, joins the machine's realm with this.
     if db_share.recipients:
         db_share.guest_authid = helpers.recipient_authid(db_share.id, db_user.email)
-        db_share.guest_ticket = helpers.recipient_ticket(
-            db_share.guest_authid, db_share.desktop_realm, helpers.utcnow()
-        )
+        db_share.guest_ticket = helpers.recipient_ticket(db_share.guest_authid, db_share.desktop_realm, utcnow())
     return db_share
 
 
@@ -231,7 +230,7 @@ async def verify(authid: str, ticket: str, realm: str, db: Annotated[AsyncSessio
     valid = db_share is not None and db_share.owner_can_share
     if valid and authid != db_share.id:
         valid = db_share.recipient(authid) is not None
-        valid = valid and helpers.recipient_ticket_valid(ticket, authid, realm, helpers.utcnow())
+        valid = valid and helpers.recipient_ticket_valid(ticket, authid, realm, utcnow())
     elif valid:
         valid = db_share.auth_token_hash is not None and helpers.ticket_matches(ticket, db_share.auth_token_hash)
     if not valid:
@@ -261,7 +260,7 @@ async def authorize(
         )
 
     # Named recipients' keys, to check their signature in the key exchange.
-    keys = await recipient_keys(email, helpers.utcnow()) if email else []
+    keys = await recipient_keys(email, utcnow()) if email else []
     if rs.client_key and rs.client_key not in keys:
         raise ApplicationError(uris.ERROR_USER_NOT_AUTHORIZED, f"That key isn't one of '{rs.recipient}''s")
 
@@ -283,7 +282,7 @@ async def release(
 @component.register("com.deskconn.share.sync", allowed_roles=[router.ROLE])
 async def sync(details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]) -> list[str]:
     """The calling machine's shares that are neither revoked nor expired."""
-    shares = await share_backend.list_machine_shares(db, helpers.machine_authid(details), helpers.utcnow())
+    shares = await share_backend.list_machine_shares(db, helpers.machine_authid(details), utcnow())
     return [s.id for s in await resolve(db, shares)]
 
 

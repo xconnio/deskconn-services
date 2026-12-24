@@ -4,9 +4,8 @@ import uuid
 from sqlalchemy import BigInteger, Enum, Text
 from sqlalchemy.orm import mapped_column
 
-from deskconn.cli_login import helpers
 from deskconn.database.base import Base
-from deskconn.database.types import Id, UtcDateTime
+from deskconn.database.types import Id, UtcDateTime, utcnow
 
 
 class CLILoginStatus(str, enum.Enum):
@@ -33,7 +32,7 @@ class CLILogin(Base):
         default=CLILoginStatus.pending.value,
     )
     expires_at = mapped_column(UtcDateTime, nullable=False)
-    created_at = mapped_column(UtcDateTime, default=helpers.utcnow)
+    created_at = mapped_column(UtcDateTime, default=utcnow)
 
     # The WAMP session that started it: one pending login per session.
     session_id = mapped_column(BigInteger, nullable=False)

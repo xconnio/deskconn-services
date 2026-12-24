@@ -4,7 +4,7 @@ from sqlalchemy import BigInteger, Enum, ForeignKey, Integer, Text
 from sqlalchemy.orm import mapped_column, relationship
 
 from deskconn.database.base import Base
-from deskconn.database.types import Id, UtcDateTime
+from deskconn.database.types import Id, UtcDateTime, utcnow
 from deskconn.share import helpers
 
 SHARE_SCHEMA = "share"
@@ -38,7 +38,7 @@ class Share(Base):
     # download, and share.release names, is never handed out again.
     download_serial = mapped_column(Integer, nullable=False, server_default="0")
     revoked_at = mapped_column(UtcDateTime)
-    created_at = mapped_column(UtcDateTime, nullable=False, default=helpers.utcnow)
+    created_at = mapped_column(UtcDateTime, nullable=False, default=utcnow)
 
     # The router's account and machine: removed with them (io.xconn.iam.*.on_delete).
     owner_id = mapped_column(Id, nullable=False, index=True)

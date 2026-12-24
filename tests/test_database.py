@@ -12,15 +12,16 @@ from deskconn import router
 from deskconn.cli_login import backend as cli_login_backend
 from deskconn.cli_login import helpers, models
 from deskconn.cli_login import schemas as cli_login_schemas
+from deskconn.database.types import utcnow
 from deskconn.share import helpers as share_helpers
 from deskconn.share import models as share_models
 from deskconn.share import schemas
-from deskconn.share.backend import share as share_backend
+from deskconn.share import backend as share_backend
 from deskconn.sign_in import backend as sign_in_backend
 from deskconn.sign_in import models as sign_in_models
 from tests.database import database  # noqa: F401 (fixture)
 
-NOW = helpers.utcnow()
+NOW = utcnow()
 
 
 def account(email: str) -> router.Account:
@@ -63,8 +64,8 @@ async def test_shares_keep_their_recipients_times_and_machine(db):
     received = await share_backend.list_received_shares(db, "bob@example.com")
     assert [s.id for s in received] == ["A" * 22]
     assert await share_backend.list_received_shares(db, "dave@example.com") == []
-    assert await share_backend.count_active_shares(db, alice.id, helpers.utcnow()) == 1
-    machine_shares = await share_backend.list_machine_shares(db, "machine-1", helpers.utcnow())
+    assert await share_backend.count_active_shares(db, alice.id, utcnow()) == 1
+    machine_shares = await share_backend.list_machine_shares(db, "machine-1", utcnow())
     assert [s.id for s in machine_shares] == ["A" * 22]
 
 
