@@ -18,36 +18,6 @@ ROLE_ANONYMOUS_CLI = "xconnio:deskconn:app:cli"
 # A machine's daemon, on its own realm.
 ROLE_MACHINE = "resource"
 
-# How long the share site has to redeem a sign-in code.
-SIGN_IN_TTL = timedelta(minutes=2)
-# What the share site's key is called among the account's keys.
-SHARE_SITE_KEY_NAME = "Deskconn Share"
-# The share site's key signs in with this role: it may only look up shares, and list
-# and revoke the account's own (the router's config).
-ROLE_SHARE_SITE = "user:share"
-# What the files site's key is called among the account's keys.
-FILES_SITE_KEY_NAME = "Deskconn Files"
-# The files site's key signs in with this role: it may only work with the files on the account's
-# machines (the router's config, and the machines' own check).
-ROLE_FILES_SITE = "user:files"
-# What the shell site's key is called among the account's keys.
-SHELL_SITE_KEY_NAME = "Deskconn Shell"
-# The shell site's key signs in with this role: it may only open shells on the account's machines
-# (the router's config, and the machines' own check).
-ROLE_SHELL_SITE = "user:shell"
-# What the review site's key is called among the account's keys.
-REVIEW_SITE_KEY_NAME = "Deskconn Review"
-# The review site's key signs in with this role: it may only open and save files on the account's
-# machines, and read their git changes (the router's config, and the machines' own check).
-ROLE_REVIEW_SITE = "user:review"
-# The sites that sign in through the web app, by the `app` a sign-in names: their key's name among
-# the account's keys, and its role.
-SIGN_IN_APPS: dict[str, tuple[str, str]] = {
-    "share": (SHARE_SITE_KEY_NAME, ROLE_SHARE_SITE),
-    "files": (FILES_SITE_KEY_NAME, ROLE_FILES_SITE),
-    "shell": (SHELL_SITE_KEY_NAME, ROLE_SHELL_SITE),
-    "review": (REVIEW_SITE_KEY_NAME, ROLE_REVIEW_SITE),
-}
 # How long a named recipient has to join the machine's realm with its ticket.
 RECIPIENT_TICKET_TTL = timedelta(minutes=10)
 DEFAULT_TTL = timedelta(days=7)
@@ -81,15 +51,6 @@ def hash_ticket(ticket: str) -> str:
 
 def ticket_matches(ticket: str, stored_hash: str) -> bool:
     return hmac.compare_digest(hash_ticket(ticket), stored_hash)
-
-
-def pkce_challenge(verifier: str) -> str:
-    """base64url(sha256(verifier)), unpadded: what the share site sends before signing in."""
-    return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-
-
-def verifier_matches(verifier: str, challenge: str) -> bool:
-    return hmac.compare_digest(pkce_challenge(verifier), challenge)
 
 
 def share_status(share, now: datetime, owner_can_share: bool = True) -> str:

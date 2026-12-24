@@ -15,6 +15,7 @@ from deskconn import router
 from deskconn.cli_login import api as auth
 from deskconn.cli_login import helpers, uris
 from deskconn.share import uris as share_uris
+from deskconn.sign_in import uris as sign_in_uris
 
 # What clients and the router's config depend on, spelled out: a procedure's callers' roles (none: anyone).
 USER, SHARE_SITE, CLI, ROUTER = "user:cryptosign", "user:share", "xconnio:deskconn:app:cli", "xconn.iam"
@@ -95,6 +96,10 @@ def test_error_uris_are_the_ones_clients_know():
         "ERROR_SHARE_NOT_YET_AVAILABLE": "io.xconn.error.share_not_yet_available",
         "ERROR_SHARE_EXPIRED": "io.xconn.error.share_expired",
         "ERROR_SHARE_EXHAUSTED": "io.xconn.error.share_exhausted",
+    }
+    assert {name: uri for name, uri in vars(sign_in_uris).items() if name.startswith("ERROR_")} == {
+        "ERROR_USER_NOT_FOUND": "io.xconn.error.user_not_found",
+        "ERROR_USER_NOT_VERIFIED": "io.xconn.error.user_not_verified",
         "ERROR_SIGN_IN_INVALID": "io.xconn.error.share_sign_in_invalid",
     }
 

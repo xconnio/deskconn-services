@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deskconn.share import models
+from deskconn.sign_in import models
 
 
 async def purge_sign_ins(db: AsyncSession, before: datetime) -> None:

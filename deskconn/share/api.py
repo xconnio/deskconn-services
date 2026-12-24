@@ -1,4 +1,3 @@
-import secrets
 from collections.abc import Sequence
 from typing import Annotated
 from uuid import UUID
@@ -12,7 +11,8 @@ from deskconn import router
 from deskconn.share import helpers, models, schemas, uris
 from deskconn.database.session import get_database
 from deskconn.share.backend import share as share_backend
-from deskconn.share.backend import sign_in as sign_in_backend
+from deskconn.sign_in import backend as sign_in_backend
+from deskconn.sign_in.helpers import ROLE_SHARE_SITE
 
 component = Component()
 
@@ -142,7 +142,7 @@ async def create(rs: schemas.ShareCreate, details: CallDetails, db: Annotated[As
 @component.register(
     "com.deskconn.share.list",
     response_model=schemas.ShareGet,
-    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE],
+    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, ROLE_SHARE_SITE],
 )
 async def list_shares(details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]):
     db_user = await caller(details)
@@ -152,14 +152,14 @@ async def list_shares(details: CallDetails, db: Annotated[AsyncSession, Depends(
 @component.register(
     "com.deskconn.share.received",
     response_model=schemas.ShareInfo,
-    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE],
+    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, ROLE_SHARE_SITE],
 )
 async def received(details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]):
     db_user = await caller(details)
     return await resolve(db, await share_backend.list_received_shares(db, db_user.email))
 
 
-@component.register("com.deskconn.share.revoke", allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE])
+@component.register("com.deskconn.share.revoke", allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, ROLE_SHARE_SITE])
 async def revoke(share_id: str, details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]):
     db_user = await caller(details)
     db_share = await share_backend.get_share(db, share_id)
@@ -193,7 +193,7 @@ async def machine_deleted(resource: dict, db: Annotated[AsyncSession, Depends(ge
 @component.register(
     "com.deskconn.share.info",
     response_model=schemas.ShareInfo,
-    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, helpers.ROLE_SHARE_SITE, helpers.ROLE_ANONYMOUS_CLI],
+    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER, ROLE_SHARE_SITE, helpers.ROLE_ANONYMOUS_CLI],
 )
 async def info(
     share_id: str,
@@ -291,50 +291,3 @@ async def recipient_keys(email: str, now) -> list[str]:
     """The keys a recipient may sign a download's key exchange with: its unexpired ones."""
     keys = await router.keys(component.session, email)
     return sorted(key.public_key for key in keys if not key.expired(now))
-
-
-# The share site (share.deskconn.com), the files site (files.deskconn.com), the shell site
-# (shell.deskconn.com) or the review site (review.deskconn.com), signing in through the web app, as
-# OAuth's authorization code with PKCE (SPEC.md): the web app, signed in, gets a code for the site's
-# challenge and sends it back to the site, which redeems it with its verifier and the key to
-# register. So a key reaches an account only from the browser tab that started the sign-in.
-@component.register(
-    "com.deskconn.share.signin.authorize",
-    response_model=schemas.SignInCode,
-    allowed_roles=[helpers.ROLE_CRYPTOSIGN_USER],
-)
-async def signin_authorize(
-    rs: schemas.SignInAuthorize, details: CallDetails, db: Annotated[AsyncSession, Depends(get_database)]
-):
-    db_user = await caller(details)
-
-    now = helpers.utcnow()
-    # Codes nobody redeemed are deleted here.
-    await sign_in_backend.purge_sign_ins(db, now)
-    code = secrets.token_urlsafe(32)
-    await sign_in_backend.create_sign_in(
-        db, helpers.hash_ticket(code), rs.challenge, db_user.email, now + helpers.SIGN_IN_TTL, rs.app
-    )
-    return schemas.SignInCode(code=code)
-
-
-@component.register(
-    "com.deskconn.share.signin.redeem",
-    response_model=schemas.SignInRedeemed,
-    allowed_roles=[helpers.ROLE_ANONYMOUS_CLI],
-)
-async def signin_redeem(rs: schemas.SignInRedeem, db: Annotated[AsyncSession, Depends(get_database)]):
-    # Taken before the verifier is checked: a wrong one uses the code up, so it can't be guessed at.
-    db_sign_in = await sign_in_backend.take_sign_in(db, helpers.hash_ticket(rs.code))
-    valid = db_sign_in is not None and db_sign_in.expires_at > helpers.utcnow()
-    valid = valid and helpers.verifier_matches(rs.verifier, db_sign_in.challenge)
-    db_user = await router.account(component.session, db_sign_in.email) if valid else None
-    if db_user is None or not db_user.verified:
-        raise ApplicationError(uris.ERROR_SIGN_IN_INVALID, "This sign-in has expired or was already used")
-
-    # Each site's key has a role of its own, so it can only do what the site needs (the router's
-    # config), not act for the account: look up shares, or work with the files or shells on its machines.
-    name, role = helpers.SIGN_IN_APPS[db_sign_in.app]
-    key = await router.grant(component.session, db_user.email, rs.public_key, name, role)
-    expires_at = key.expires_at.isoformat() if key.expires_at else None
-    return schemas.SignInRedeemed(authid=db_user.email, expires_at=expires_at)

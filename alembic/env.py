@@ -8,6 +8,7 @@ from sqlalchemy.engine import Connection
 from deskconn import config as settings
 from deskconn.cli_login import models  # noqa: F401 (its tables)
 from deskconn.share import models as share_models  # noqa: F401 (its tables)
+from deskconn.sign_in import models as sign_in_models  # noqa: F401 (its tables)
 from deskconn.database.base import DESKCONN_SCHEMA, Base
 from deskconn.database.session import is_sqlite, make_engine, schema_map
 
