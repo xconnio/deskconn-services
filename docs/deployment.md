@@ -130,7 +130,7 @@ together with whatever uses it.
 | Compose service | `deskconn-services` |
 | Compose containers | `deskconn-services-container`, `deskconn-account-service-postgres` |
 | Compose network, volume | `deskconn`, `postgres_data` |
-| systemd unit | `deskconn-account.service` |
+| systemd unit | `deskconn-services.service` |
 | Router | realm `com.deskconn`, authid `deskconn-account-service`, procedures `com.deskconn.*` |
 | Postgres | database `deskconn_account_service`, default role `account-service`, schemas `deskconn` and `share` |
 | SQLite | `/var/lib/deskconn-services/deskconn.db` |
