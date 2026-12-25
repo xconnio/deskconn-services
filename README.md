@@ -1,4 +1,4 @@
-# DeskConn Management
+# DeskConn Services
 
 DeskConn's cloud service. Accounts, keys, machines, access and invitations are
 the router's (XConn's `xconn-iam`); this service adds what is DeskConn's own.
@@ -22,7 +22,7 @@ PostgreSQL.
 flowchart LR
     C["CLI / Web / Mobile"]
     H["DeskConn Hub<br/>Relay router"]
-    M["Management service"]
+    M["DeskConn Services"]
     DB[("SQLite or PostgreSQL")]
 
     C <--> H
@@ -31,7 +31,7 @@ flowchart LR
     M <--> DB
 ```
 
-Management connects to the router's shared `com.deskconn` realm using
+DeskConn Services connects to the router's shared `com.deskconn` realm using
 CryptoSign. It keeps its own database, a SQLite file or Postgres, and learns
 about accounts, keys and machines only through the router's `io.xconn.iam.*`
 procedures and events.

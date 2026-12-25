@@ -8,7 +8,7 @@ version = "0.1.0"
 authors = [
   {name="Mahad Munir", email="mahad@xconn.io"},
 ]
-description = "Deskconn Backend"
+description = "DeskConn Services"
 requires-python = ">=3.12"
 dependencies = [
     "sqlalchemy[asyncio]",
