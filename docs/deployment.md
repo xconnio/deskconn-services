@@ -12,13 +12,9 @@ not been renamed with the repository.
 
 ## Environment
 
-Run `make setup` once, then edit its generated `.env`. Re-running `make setup`
-overwrites `.env` with `example.env`; to refresh dependencies without replacing
-configuration, use:
-
-```sh
-uv pip install -e '.[test]'
-```
+Run `make setup`, then edit its generated `.env`. Running it again installs the
+versions in `uv.lock` and keeps `.env`. After changing a dependency in
+`pyproject.toml`, run `uv lock`; `uv lock --upgrade` moves to newer versions.
 
 | Variable | Purpose |
 | --- | --- |
@@ -86,7 +82,7 @@ aliases and the sender are defined in `deskconn/email/delivery.py`; templates ar
 sync its templates with:
 
 ```sh
-.venv/bin/python -m deskconn.email.templates
+uv run --locked python -m deskconn.email.templates
 ```
 
 ## Docker
