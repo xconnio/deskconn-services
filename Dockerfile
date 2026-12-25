@@ -5,19 +5,15 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-RUN apt update && apt install -y git curl make && apt clean
-
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-ENV PATH="/root/.local/bin:${PATH}"
+COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /bin/uv
 
 # Copy project files
-COPY pyproject.toml alembic.ini /app/
+COPY pyproject.toml uv.lock alembic.ini /app/
 COPY deskconn/ /app/deskconn/
 COPY alembic/ /app/alembic/
-COPY docker/postgres/init/ /app/postgres-init/
 
 # Create default venv (.venv) and install project
-RUN uv venv && uv pip install . -U
+RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.12-slim
 

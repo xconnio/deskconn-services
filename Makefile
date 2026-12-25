@@ -19,32 +19,31 @@ install_uv:
   	fi
 
 setup:
-	cp example.env .env
+	[ -e .env ] || cp example.env .env
 	make install_uv
-	uv venv
-	uv pip install -e .[test] -U
+	uv sync --locked
 
 format:
-	./.venv/bin/ruff format .
+	uv run --locked ruff format .
 
 lint:
-	./.venv/bin/ruff check .
+	uv run --locked ruff check .
 
 test:
-	./.venv/bin/pytest -s -v tests
+	uv run --locked pytest -s -v tests
 
 clean:
 	rm -rf *.egg-info build
 
 run:
 	$(call check_defined,$(REQUIRED_VARS))
-	./.venv/bin/python -m deskconn
+	uv run --locked python -m deskconn
 
 migration:
-	./.venv/bin/alembic revision --autogenerate -m "$(name)"
+	uv run --locked alembic revision --autogenerate -m "$(name)"
 
 migrate:
-	./.venv/bin/alembic upgrade head
+	uv run --locked alembic upgrade head
 
 # Postgres only: SQLite needs no setup.
 db:

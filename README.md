@@ -47,7 +47,7 @@ make setup
 ```
 
 This creates `.venv`, installs the service and test dependencies, and copies
-`example.env` to `.env`. Edit `.env` for the database, router connection, and email
+`example.env` to `.env` unless there is one. Edit `.env` for the database, router connection, and email
 settings before continuing:
 
 ```sh

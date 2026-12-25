@@ -1,13 +1,7 @@
 # Testing
 
-Install test dependencies with `make setup` for a new checkout. For an existing
-virtual environment, preserve your `.env` and run:
-
-```sh
-uv pip install -e '.[test]'
-```
-
-Then run:
+Install the service and test dependencies with `make setup`, which keeps an
+existing `.env`. Then run:
 
 ```sh
 make lint
@@ -17,7 +11,7 @@ make test
 `make format` applies formatting. For a read-only format check:
 
 ```sh
-.venv/bin/ruff format --check .
+uv run --locked ruff format --check .
 ```
 
 The test configuration supplies an isolated database URL and enables debug email
