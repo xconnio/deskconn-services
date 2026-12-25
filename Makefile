@@ -1,6 +1,6 @@
 .PHONY: setup db down
 
-IMAGE := xconnio/deskconn-account-service
+IMAGE := xconnio/deskconn-services
 VERSION := $(shell git describe --tags --always)
 
 -include .env
@@ -64,4 +64,4 @@ push-docker:
 	$(DOCKER_BUILD) --push .
 
 run-docker:
-	docker compose up deskconn-account-service
+	docker compose up deskconn-services

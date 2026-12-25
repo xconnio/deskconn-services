@@ -57,7 +57,7 @@ With SQLite in production, migrate in the service's container instead, as root,
 so the database's files keep one owner:
 
 ```sh
-docker compose run --rm deskconn-account-service alembic upgrade head
+docker compose run --rm deskconn-services alembic upgrade head
 ```
 
 To create a migration after a model change, against Postgres (it refuses
@@ -103,7 +103,7 @@ Start the service:
 make run-docker
 ```
 
-The Compose service runs `xconnio/deskconn-account-service:latest`; it does not
+The Compose service runs `xconnio/deskconn-services:latest`; it does not
 build the local checkout automatically. Override the image to test your own
 build. When running migrations from the host again, use a host-reachable
 `DESKCONN_DATABASE_URL`.
@@ -126,9 +126,9 @@ together with whatever uses it.
 | Where | Names |
 | --- | --- |
 | Python distribution, package | `deskconn-backend`, `deskconn` |
-| Docker image | `xconnio/deskconn-account-service` |
-| Compose service | `deskconn-account-service` |
-| Compose containers | `deskconn-account-service-container`, `deskconn-account-service-postgres` |
+| Docker image | `xconnio/deskconn-services` |
+| Compose service | `deskconn-services` |
+| Compose containers | `deskconn-services-container`, `deskconn-account-service-postgres` |
 | Compose network, volume | `deskconn`, `postgres_data` |
 | systemd unit | `deskconn-account.service` |
 | Router | realm `com.deskconn`, authid `deskconn-account-service`, procedures `com.deskconn.*` |
