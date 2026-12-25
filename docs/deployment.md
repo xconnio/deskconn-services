@@ -1,14 +1,12 @@
 # Configuration and deployment
 
-DeskConn Management needs its own database, SQLite or PostgreSQL, and a running
+DeskConn Services needs its own database, SQLite or PostgreSQL, and a running
 [DeskConn cloud router](https://github.com/xconnio/deskconn/tree/main/deploy/cloud-router). It joins the shared
 `com.deskconn` realm as a service using CryptoSign. It reads accounts, keys and
 machines only through the router's `io.xconn.iam.*` procedures and events, never
 its database.
 
-The Docker image, Compose service, database, and several environment variables
-retain the historical `deskconn-account-service` name. These identifiers have
-not been renamed with the repository.
+Several identifiers keep older names; see [identifiers](#identifiers).
 
 ## Environment
 
@@ -19,7 +17,7 @@ versions in `uv.lock` and keeps `.env`. After changing a dependency in
 | Variable | Purpose |
 | --- | --- |
 | `DESKCONN_DATABASE_URL` | `sqlite+aiosqlite:///<file>` or `postgresql+asyncpg://…` |
-| `ACCOUNT_SERVICE_DB_USER`, `ACCOUNT_SERVICE_DB_PASSWORD` | Postgres only: Management's role; also used by `make db` |
+| `ACCOUNT_SERVICE_DB_USER`, `ACCOUNT_SERVICE_DB_PASSWORD` | Postgres only: the service's role; also used by `make db` |
 | `ROUTER_URL` | Router WAMP endpoint; for local RawSocket, use `rs://127.0.0.1:8084/rs` |
 | `DESKCONN_ACCOUNT_AUTHID` | Service identity; the supplied deployment uses `deskconn-account-service` |
 | `DESKCONN_ACCOUNT_PRIVATE_KEY` | Service CryptoSign private key; its public key must match the router's configuration |
@@ -42,12 +40,12 @@ endpoint enabled by your router. The Python client also supports RawSocket with
 
 ## Database and migrations
 
-The database is Management's alone; the Hub keeps its own.
+The database is the service's alone; the Hub keeps its own.
 
 - **SQLite:** one file on a local disk, such as
   `/var/lib/deskconn-services/deskconn.db`. Back it up with
   `sqlite3 deskconn.db ".backup <file>"`.
-- **Postgres:** `make db` starts it and creates Management's role.
+- **Postgres:** `make db` starts it and creates the service's role.
 
 Then, on the host:
 
@@ -109,6 +107,34 @@ The Compose service runs `xconnio/deskconn-account-service:latest`; it does not
 build the local checkout automatically. Override the image to test your own
 build. When running migrations from the host again, use a host-reachable
 `DESKCONN_DATABASE_URL`.
+
+## Releases
+
+A push to `main` runs lint, the format check and the tests, then builds and
+publishes the image, then restarts the service on the server. A failure at any
+step stops the ones after it. Pull requests run the checks and build the image,
+but publish and deploy nothing.
+
+The deploy doesn't run migrations: apply them by hand, as above.
+
+## Identifiers
+
+The project is DeskConn Services, but these names are used outside this
+repository, so they stay as they are. Rename one only in a change of its own,
+together with whatever uses it.
+
+| Where | Names |
+| --- | --- |
+| Python distribution, package | `deskconn-backend`, `deskconn` |
+| Docker image | `xconnio/deskconn-account-service` |
+| Compose service | `deskconn-account-service` |
+| Compose containers | `deskconn-account-service-container`, `deskconn-account-service-postgres` |
+| Compose network, volume | `deskconn`, `postgres_data` |
+| systemd unit | `deskconn-account.service` |
+| Router | realm `com.deskconn`, authid `deskconn-account-service`, procedures `com.deskconn.*` |
+| Postgres | database `deskconn_account_service`, default role `account-service`, schemas `deskconn` and `share` |
+| SQLite | `/var/lib/deskconn-services/deskconn.db` |
+| Environment | the variables [above](#environment) |
 
 For the complete local DeskConn stack, see the
 [DeskConn self-hosting guide](https://github.com/xconnio/deskconn/blob/main/docs/self-hosting.md).
